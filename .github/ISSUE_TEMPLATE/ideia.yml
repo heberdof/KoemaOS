@@ -6,7 +6,7 @@ body:
       value: |
         Obrigado pela ideia. **Não cole senhas, chaves nem dados pessoais.**
 
-        Ideia para as janelas, a barra, o Menu Iniciar ou o Painel de Configurações é do ambiente gráfico: abra a issue no [KoemaDE](https://github.com/koemaos/KoemaDE/issues/new/choose).
+        Ideia para as janelas, a barra, o Menu Iniciar ou o Painel de Configurações é do ambiente gráfico: abra a issue no [KoemaDE](https://github.com/heberdof/KoemaDE/issues/new/choose).
   - type: textarea
     id: pedido
     attributes:

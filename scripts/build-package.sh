@@ -18,6 +18,9 @@ cpuset=${KOEMA_CPUSET:+--cpuset-cpus=$KOEMA_CPUSET}
 
 name=${1:?usage: build-package.sh <name>}
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
+# the tests of these packages need a loop device, and a kernel updated without a reboot has none: say so before the build
+[ ! -d "$repo_root/packaging/$name/testes/instalado" ] || [ -d "/lib/modules/$(uname -r)" ] \
+    || { echo "build-package: the running kernel ($(uname -r)) has no modules on disk, so there is no loop device for the tests of $name: reboot first" >&2; exit 1; }
 
 # the package's own tests first, if it has any (node for the polkit rules, sh for the rest)
 for test in "$repo_root/packaging/$name"/testes/*.js "$repo_root/packaging/$name"/testes/*.sh; do
@@ -151,6 +154,11 @@ docker run --rm $cpuset "$@" -e PKG="/cache/pkg/$(basename "$pkg")" -e EXTRA="$e
             # the pacman hook of the package has put the name of the system in place (the container image has a plain file as /etc/os-release, not the link a real system has)
             grep -qx "ID=koemaos" /usr/lib/os-release
             grep -q "^NAME=\"KoemaOS\"" /usr/lib/os-release
+            # plain text prints: without the font alias the CUPS filter crashes, on some runs only
+            echo "plain text ação" > /tmp/t.txt
+            for i in $(seq 20); do
+                CHARSET=utf-8 /usr/lib/cups/filter/texttopdf 1 user t 1 "" /tmp/t.txt > /tmp/t.pdf 2>/tmp/t.err || { tail -5 /tmp/t.err >&2; echo "texttopdf failed" >&2; exit 1; }
+            done
             for p in iwd tuned-ppd; do ! pacman -Qq $p 2>/dev/null || { echo "$p got installed" >&2; exit 1; }; done
             # no running systemd here: preset the units under the real root
             systemctl preset-all; systemctl --global preset-all
@@ -184,6 +192,7 @@ docker run --rm $cpuset "$@" -e PKG="/cache/pkg/$(basename "$pkg")" -e EXTRA="$e
             gio mime image/png | grep -q Loupe && gio mime application/zip | grep -q Roller && gio mime inode/directory | grep -q Nautilus \
                 && gio mime text/plain | grep -q TextEditor && gio mime x-scheme-handler/https | grep -q firefox \
                 && gio mime video/mp4 | grep -q org.koema.Onda && gio mime audio/flac | grep -q org.koema.Onda \
+                && gio mime application/pdf | grep -q Papers \
                 || { echo "gio mime does not read the defaults" >&2; exit 1; }
             # xdg-user-dirs is wanted by graphical-session-pre.target, which koema-session.target pulls in
             [ ! -e /usr/lib/systemd/user/default.target.wants/xdg-user-dirs.service ] || { echo "the default.target workaround is still there" >&2; exit 1; }

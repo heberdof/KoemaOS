@@ -1,12 +1,12 @@
 # Maintainer: Koema Project
-# Builds koema-loja from the KoemaDE release v0.3.1 (https://github.com/koemaos/KoemaDE); scripts/atualizar-somas.sh fills
+# Builds koema-loja from the KoemaDE release v0.6.0 (https://github.com/heberdof/KoemaDE); scripts/atualizar-somas.sh fills
 # the checksum once the tag exists; scripts/build-package.sh koema-loja runs it in an Arch container.
 pkgname=koema-loja
-pkgver=0.3.1
+pkgver=0.6.0
 pkgrel=1
 pkgdesc='The Loja, the KoemaOS app store: repositories, Flatpak, AppImage and the AUR'
 arch=(x86_64)
-url='https://github.com/koemaos/KoemaOS'
+url='https://github.com/heberdof/KoemaOS'
 license=(GPL-3.0-or-later)
 # Runtime libraries as `ldd` shows them for the release binaries, and what they call:
 # archlinux-appstream-data: the catalogue of the repositories' apps. packagekit and polkit: installing and
@@ -35,7 +35,7 @@ depends=(
 )
 # the Painel's and the Shell's library crates, which the Loja uses, build against these (not all end
 # up linked); flatpak: koema-flatpak-ajudante, the only program that links it
-makedepends=(cairo cargo flatpak gdk-pixbuf2 gettext git gtk4-layer-shell libpulse libxcrypt libxkbcommon)
+makedepends=(cairo cargo flatpak gcr-4 gdk-pixbuf2 gettext git gtk4-layer-shell libpulse libxcrypt libxkbcommon)
 # Rust's release build has no debug info to split out: no koema-loja-debug package.
 # !lto: makepkg's -flto=auto reaches the C of zstd and xz, built in, and Rust's linker cannot read what it makes.
 options=(!debug !lto)
@@ -47,9 +47,9 @@ optdepends=(
   'passt: the network of a recipe of the AUR that asks for it'
   'koema-painel: updates of the AppImages, Flatpaks and AUR packages'
 )
-# The KoemaDE release (a tag of koemaos/KoemaDE).
-source=("koema-$pkgver.tar.gz::https://github.com/koemaos/KoemaDE/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('72cdfa56df06ec31ed8e05baae72b4e54457b31b70d86d57930b91c726ad022a')
+# The KoemaDE release (a tag of https://github.com/heberdof/KoemaDE).
+source=("koema-$pkgver.tar.gz::https://github.com/heberdof/KoemaDE/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('11d730e93e43313837ca6520ed7187157cb888e5ddd342c95833d71a9af1d903')
 
 prepare() {
   # the release tarball unpacks into KoemaDE-<version>; the steps below work in koema/
@@ -68,17 +68,12 @@ build() {
   scripts/po.sh mo target/locale
 }
 
-# The tests point the Loja at servers and programs of their own through variables that exist only with
-# the crates' `test-server` feature: none may be in what ships.
+# The tests point the programs at files, servers and programs of their own through variables that exist only
+# with the crates' `test-server` feature: none may be in what ships.
 check() {
-  cd koema/target/release
-  local door
-  for door in KOEMA_LOJA_REDE_LOCAL KOEMA_LOJA_AUR KOEMA_LOJA_FLAT KOEMA_LOJA_ODRS_LOCAL "KOEMA_PACMAN([^_]|\$)" KOEMA_PASTA KOEMA_RUNTIME_DIR; do
-    if grep -aqE "$door" koema-loja koema-appimage-abrir koema-appimage-leitor koema-flatpak-ajudante koema-aur-instalar; then
-      echo "a door of the tests is in the release build: $door" >&2
-      return 1
-    fi
-  done
+  cd koema
+  scripts/conferir-nomes.sh target/release/koema-loja target/release/koema-appimage-abrir \
+    target/release/koema-appimage-leitor target/release/koema-flatpak-ajudante target/release/koema-aur-instalar
 }
 
 package() {

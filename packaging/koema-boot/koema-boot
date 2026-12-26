@@ -34,6 +34,8 @@
 #       order, the same number of lines and passes grub-script-check. Anything else leaves the
 #       file as grub-mkconfig made it (English titles, a working menu). Nothing in the system uses a
 #       title as a key: GRUB_DEFAULT is an index and every other thing goes by id.
+# as root: the tools by their names below, and the names inside those tools, are the system's
+PATH=/usr/bin; export PATH
 set -eu
 
 tema() {
@@ -148,7 +150,7 @@ ajusta() {
         if (r == "") r = substr(t, 1, 49)
         return r "..."
     }
-    function seguro() { return lang == "pt" ? "vídeo seguro" : lang == "es" ? "vídeo seguro" : "safe video" }
+    function seguro() { return lang == "pt" ? "vídeo seguro" : lang == "es" ? "video seguro" : "safe video" }
     function teste() { return lang == "pt" ? "teste do driver" : lang == "es" ? "prueba del controlador" : "driver test" }
     function outro() { return lang == "pt" ? "Outro KoemaOS" : lang == "es" ? "Otro KoemaOS" : "Another KoemaOS" }
     function firmware() { return lang == "pt" ? "Configurações do firmware" : lang == "es" ? "Configuración del firmware" : "Firmware settings" }
@@ -166,7 +168,13 @@ ajusta() {
             if (s != "") m = (m == "" ? s : m ", " s)
             return "KoemaOS" (m == "" ? "" : " (" m ")")
         }
-        if (t ~ /^KoemaOS: vídeo seguro \(.*\)$/) { k = t; sub(/^[^(]*\(/, "", k); sub(/\)$/, "", k); return "KoemaOS: " seguro() kern(k) }
+        # the title of 11_koema-video-seguro, and the ones already in a menu: Spanish had the accent too, and no kernel
+        # in brackets for `linux`
+        if (t ~ /^KoemaOS: (vídeo|video) seguro( \(.*\))?$/) {
+            k = ""
+            if (t ~ /\)$/) { k = t; sub(/^[^(]*\(/, "", k); sub(/\)$/, "", k) }
+            return "KoemaOS: " seguro() kern(k)
+        }
         if (t ~ /^KoemaOS: teste do driver \(.*\)$/) { k = t; sub(/^[^(]*\(/, "", k); sub(/\)$/, "", k); return "KoemaOS: " teste() kern(k) }
         if (t ~ /^Another KoemaOS \(EFI\//) { sub(/^Another KoemaOS/, outro(), t); return t }
         if (linha ~ /osprober-/ || linha ~ /koema-outro-linux-/) {
@@ -208,6 +216,8 @@ ajusta() {
             print p[i] t q rest
         }
     }' "$cfg" > "$novo"
+    # nothing to change: the file a machine starts from is not written
+    cmp -s "$novo" "$cfg" && exit 0
 
     # the proof that only titles changed: with the title (and the icon class added to the firmware
     # entry) taken out of every menuentry line, the two files are the same, line for line
@@ -218,8 +228,11 @@ ajusta() {
         grub-script-check "$novo" || { echo "koema-boot: new grub.cfg did not pass grub-script-check; kept the old" >&2; exit 0; }
     fi
     chmod --reference="$cfg" "$novo" 2>/dev/null || true
+    # on the disk before it takes the old one's place, and the name after: a power cut leaves one menu or the other
+    sync "$novo" || { echo "koema-boot: the new grub.cfg did not reach the disk; kept the old" >&2; exit 0; }
     mv "$novo" "$cfg"
     trap - EXIT
+    sync "$(dirname "$cfg")" || true
 }
 
 case ${1:-} in

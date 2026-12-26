@@ -1,0 +1,62 @@
+#!/bin/sh
+# Usage: buscar [<folder> [<address> [<keyring>]]]
+# Fetches the state of the system updates and its signature, and keeps them if they are the project's. Started by
+# koema-suspensao-buscar.service (the timers, the pacman hook, `pedir`). Whatever goes wrong, what was kept stays.
+# The checked pair lives in a folder of its own, and `atual` points to it: renaming that link is the one step that changes
+# the state. `atualizacoes`, `atualizacoes.sig` and `estado` (the same text, for whoever only reads) go through it.
+PATH=/usr/bin; export PATH
+umask 022
+pasta=${1:-/var/lib/koema-suspensao}
+endereco=${2:-https://repo.koemaos.com.br/estado/atualizacoes}
+chaveiro=${3:-/usr/share/pacman/keyrings/koemaos.gpg}
+. "${0%/*}/formato" || exit 1
+
+# the text of a kept or fetched file; nothing when there is none
+ler() { cat "$1" 2> /dev/null; }
+nada() { echo "koema-suspensao: $1; what was kept stays" >&2; exit 0; }
+
+# the pairs before this one, and what a killed run left (systemd runs one at a time)
+par=$(readlink "$pasta/atual")
+for p in "$pasta"/.par.*; do [ "${p##*/}" = "$par" ] || rm -rf "${p:?}"; done
+n=$(mktemp -d "$pasta/.par.XXXXXX") || nada "cannot write in $pasta"
+trap '[ "$(readlink "$pasta/atual")" = "${n##*/}" ] || rm -rf "${n:?}"' EXIT
+trap 'exit 130' INT TERM HUP
+
+# -q and the fixed name: no configuration of the machine, and nothing that tells one machine from another
+curl -q -sSf --fail-early --connect-timeout 10 --max-time 20 --max-filesize 8192 -A KoemaOS \
+    -o "$n/atualizacoes" "$endereco" -o "$n/atualizacoes.sig" "$endereco.sig" || nada "could not fetch $endereco"
+
+# The signature comes before any reading of the file, and only the project's keys count. gpgv does not read the armored
+# file pacman ships (one block for each key), so it is opened here. gpgv ends well for a revoked or expired key too, and
+# says "good" of a detached signature that comes with packets that do not belong there: it must end well, and its status
+# lines must tell of one signature, good.
+mkdir -m 700 "$n/gpg"
+awk '/^-----BEGIN/ { d = 1; next } /^-----END/ { d = 0 } d == 1 { if ($0 == "") d = 2; next } d == 2 && !/^=/' \
+    "$chaveiro" 2> /dev/null | base64 -d > "$n/chaves" 2> /dev/null && [ -s "$n/chaves" ] || nada "cannot read the project's keys"
+disse=$(gpgv --homedir "$n/gpg" --keyring "$n/chaves" --status-fd 1 "$n/atualizacoes.sig" "$n/atualizacoes" 2> /dev/null) \
+    || nada "the signature is not a good one of the project"
+quem=$(printf '%s\n' "$disse" | awk '$2 == "NEWSIG" { n++ } $2 == "GOODSIG" { g++ } $2 == "VALIDSIG" { v++; quem = $3 " " $NF }
+           $2 ~ /^(BADSIG|ERRSIG|EXPSIG|EXPKEYSIG|REVKEYSIG)$/ { ruim = 1 }
+           END { if (n == 1 && g == 1 && v == 1 && !ruim) print quem }')
+[ -n "$quem" ] || nada "the signature is not a good one of the project"
+# pacman-key takes the revoked keys from a list beside the keyring
+for f in $quem; do
+    ! grep -qiF "$f" "${chaveiro%.gpg}-revoked" 2> /dev/null || nada "the key $f is revoked"
+done
+
+novo=$(ler "$n/atualizacoes"); velho=$(ler "$pasta/estado")
+# the shell drops the zero bytes from a text: they are looked for in the file
+[ "$(tr -cd '\000' < "$n/atualizacoes" | wc -c)" = 0 ] && valido "$novo" || nada "the file is not in a format this version knows"
+! do_futuro "$novo" || nada "the file is signed in the future"
+if valido "$velho" && [ "$(instante assinado "$novo")" -lt "$(instante assinado "$velho")" ]; then
+    nada "the file is older than the one kept"
+fi
+if cmp -s "$n/atualizacoes" "$pasta/estado" && cmp -s "$n/atualizacoes.sig" "$pasta/atualizacoes.sig"; then exit 0; fi
+
+for l in estado:atualizacoes atualizacoes:atualizacoes atualizacoes.sig:atualizacoes.sig; do
+    [ -L "$pasta/${l%%:*}" ] || ln -sfT "atual/${l#*:}" "$pasta/${l%%:*}" || nada "cannot write in $pasta"
+done
+rm -rf "$n/gpg" "$n/chaves"
+# the pair before stays until the next fetch: somebody may be opening a file of it
+chmod 755 "$n" && sync "$n/atualizacoes" "$n/atualizacoes.sig" && ln -s "${n##*/}" "$n/atual" \
+    && mv -fT "$n/atual" "$pasta/atual" || nada "could not keep the new file"

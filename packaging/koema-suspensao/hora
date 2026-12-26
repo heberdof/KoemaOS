@@ -1,0 +1,6 @@
+#!/bin/sh
+# Started every hour by koema-suspensao-hora.timer: asks for the fetch only while a suspension is in force.
+PATH=/usr/bin; export PATH
+. "${0%/*}/formato" || exit 0
+em_vigor "$(cat /var/lib/koema-suspensao/estado 2> /dev/null)" || exit 0
+exec systemctl --no-block start koema-suspensao-buscar.service

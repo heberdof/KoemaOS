@@ -1,0 +1,13 @@
+[Unit]
+Description=Ask for the state of the KoemaOS system updates, while they are suspended
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/koema-suspensao/hora
+TimeoutStartSec=30
+# it never goes to the network; the capabilities stay, systemd looks at them to let it start the other service
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX

@@ -1,13 +1,13 @@
 # Maintainer: Koema Project
-# Builds koema-hw from the KoemaDE release v0.3.1 (https://github.com/koemaos/KoemaDE); scripts/atualizar-somas.sh fills
+# Builds koema-hw from the KoemaDE release v0.6.0 (https://github.com/heberdof/KoemaDE); scripts/atualizar-somas.sh fills
 # the checksum once the tag exists; scripts/build-package.sh koema-hw runs it in an Arch container.
 # Its own package: it runs as root at install time and from pacman, with no session and no GTK.
 pkgname=koema-hw
-pkgver=0.3.1
+pkgver=0.6.0
 pkgrel=1
 pkgdesc="KoemaOS hardware tool: finds the machine's devices and the drivers they need"
 arch=(x86_64)
-url='https://github.com/koemaos/KoemaOS'
+url='https://github.com/heberdof/KoemaOS'
 license=(GPL-3.0-or-later)
 # Runtime libraries as `ldd` shows them for the binary (nothing of koema-config's glib and
 # libxkbcommon ends up linked). The texts are the Portuguese originals; English and Spanish are
@@ -29,20 +29,23 @@ depends=(
 makedepends=(cargo gettext git glib2 libxkbcommon)
 # Rust's release build has no debug info to split out: no koema-hw-debug package.
 options=(!debug)
-install=koema-hw.install
 # the "vídeo seguro" entries of the boot menu, and the entries of other Linux systems that live in a
 # btrfs subvolume: grub-mkconfig runs every file of /etc/grub.d
-source=("koema-$pkgver.tar.gz::https://github.com/koemaos/KoemaDE/archive/refs/tags/v$pkgver.tar.gz"
+source=("koema-$pkgver.tar.gz::https://github.com/heberdof/KoemaDE/archive/refs/tags/v$pkgver.tar.gz"
   11_koema-video-seguro
   42_koema-outro-linux
   95-koema-hw.hook
+  koema-hw-menu.hook
+  koema-hw-menu.sh
   koema-hw-inicio-ok.path
   koema-hw-inicio-ok.service
   koema-hw.tmpfiles)
-sha256sums=('72cdfa56df06ec31ed8e05baae72b4e54457b31b70d86d57930b91c726ad022a'
+sha256sums=('11d730e93e43313837ca6520ed7187157cb888e5ddd342c95833d71a9af1d903'
             'ba85d479babff4f1478a98cf93125f48b80ed896f5f24686a7699868c184e0b2'
-            '010b93c0b0d2943bfbf5e2ed073e1b0ce85d5eecf34b0cbe0c9de2928475d984'
+            '3e9ed48600f205b24163fdacd5e5455e265e64635f3a4be6c27340f388a0c01a'
             'c971b571455713e687640703808cd767b06960bb0d1b138a2ca08827af322380'
+            'b4fac5c6d8893e5e18d5d19529346ae85d4fdecfc8341e8bdfb68d5b87b67179'
+            '378618a4ea5f7b374002619ad5bde7c38560dc8a42c58ab6e6924dc59f82b19d'
             '59c9ca72d763bc0133ab4635bca8b4c5d5a1651e1db8f36bf3481a8d55938088'
             'c0c3253b6020440d5745016300ccdf9331397ce1cce69776da06481159b218d1'
             'c137a24ea3f00f256adc5feb83a8a371f6beb99ced61e6fcabe8a06533a8fba3')
@@ -64,7 +67,18 @@ build() {
   scripts/po.sh mo target/locale
 }
 
+# No variable a test points a program with may be in what ships. The four of this one stay: the installer
+# passes them on, to try a card the machine does not have, and the last is the program's own word to
+# pacman's hook.
+check() {
+  cd koema
+  scripts/conferir-nomes.sh -p KOEMA_HW_SYS -p KOEMA_HW_IDS -p KOEMA_HW_MODULES -p KOEMA_HW_INSTALANDO \
+    target/release/koema-hw
+}
+
 package() {
+  install -Dm644 koema-hw-menu.hook -t "$pkgdir/usr/share/libalpm/hooks"
+  install -Dm755 koema-hw-menu.sh "$pkgdir/usr/share/libalpm/scripts/koema-hw-menu"
   cd koema
   install -Dm755 target/release/koema-hw -t "$pkgdir/usr/bin"
   install -Dm755 "$srcdir/11_koema-video-seguro" -t "$pkgdir/etc/grub.d"

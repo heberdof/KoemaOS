@@ -4,6 +4,8 @@
 enable pipewire.socket
 enable pipewire-pulse.socket
 enable wireplumber.service
+# ssh asks for the password of a key in the Koema's window
+enable gcr-ssh-agent.socket
 disable filter-chain.service
 # Orca ships orca.service (WantedBy=graphical-session.target, Restart=always), which
 # would run it in every session whatever the Painel says. Koema Comp starts and ends Orca by the

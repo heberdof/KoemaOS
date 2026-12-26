@@ -23,7 +23,8 @@
 # At the end (--enviar) a clean Arch container that trusts only the committed keyring reads the
 # public address: pacman -Sy and the download of every package, signatures required.
 #
-# Only a repository marked real with the committed primary fingerprint is sent.
+# Only a repository marked real with the committed primary fingerprint is sent, and --enviar only sends the very
+# packages that an update rehearsal approved (scripts/ensaio-atualizacao.sh): without its record it refuses.
 # The bucket and its key are read from a file outside this repository, yours and mode 600:
 # KOEMA_R2_CONF (default ~/.config/koema/r2.conf), lines name=value:
 #   conta=<Cloudflare account id>        bucket=<bucket name>
@@ -57,6 +58,8 @@ dbs="koemaos.db koemaos.db.sig koemaos.files koemaos.files.sig"
 for f in $dbs; do [ -f "$dirx/$f" ] || die "$dirx/$f is missing"; done
 pkgs=$(cd "$dirx" && ls ./*.pkg.tar.zst | sed 's|^\./||')
 for p in $pkgs; do [ -f "$dirx/$p.sig" ] || die "$dirx/$p.sig is missing"; done
+# the update rehearsal of these very files, before the bucket or its key is looked at
+[ -z "$enviar" ] || sh "$repo_root/scripts/ensaio-atualizacao.sh" --conferir "$repo" || exit 2
 # what repo.anterior still names stays in the bucket (only a real one counts)
 anteriores=
 case "$(head -n 1 "$cache/repo.anterior/.kind" 2>/dev/null || true)" in
@@ -133,6 +136,8 @@ put() { # put <file name in x86_64/>
 }
 while IFS= read -r f; do put "$f"; done < "$tmp/send"
 [ -z "${KOEMA_PUBLICAR_PARAR_ANTES_DO_BANCO:-}" ] || die "stopped before the database (KOEMA_PUBLICAR_PARAR_ANTES_DO_BANCO, for the test)"
+# again, just before the packages become what every machine is offered
+sh "$repo_root/scripts/ensaio-atualizacao.sh" --conferir "$repo" || die "stopped before the database: what is public is still whole"
 for f in $dbs; do put "$f"; done
 [ -z "${KOEMA_PUBLICAR_PARAR_ANTES_DE_APAGAR:-}" ] || die "stopped before the deletion (KOEMA_PUBLICAR_PARAR_ANTES_DE_APAGAR, for the test)"
 while IFS= read -r f; do

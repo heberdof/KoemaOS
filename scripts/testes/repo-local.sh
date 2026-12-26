@@ -18,12 +18,15 @@ repo_root=$(cd "$(dirname "$0")/../.." && pwd -P)
 W=$(mktemp -d "${TMPDIR:-/tmp}/repo-local-teste.XXXXXX")
 chmod 755 "$W"
 cleanup() {
-    for d in "$W"/gh-public "$W"/gnupg "$W"/xdg/koema/repo-local/chave "$W"/outra/chave; do
-        [ -d "$d" ] && gpgconf --homedir "$d" --kill all >/dev/null 2>&1
+    for d in "$W"/gnupg-vazio "$W"/gh-public "$W"/gnupg "$W"/xdg/koema/repo-local/chave "$W"/outra/chave; do
+        [ -d "$d" ] || continue
+        gpgconf --homedir "$d" --kill all >/dev/null 2>&1
+        gpgconf --homedir "$d" --remove-socketdir >/dev/null 2>&1
     done
     rm -rf "$W"
 }
 trap cleanup EXIT
+mkdir -m 700 "$W/gnupg-vazio"   # for a gpg that only reads a key: never the person's own home
 ok=0; failed=0
 check() { d=$1; shift; if "$@" >"$W/last.out" 2>&1 </dev/null; then ok=$((ok + 1)); echo "ok   $d"; else failed=$((failed + 1)); echo "FAIL $d"; sed 's/^/     | /' "$W/last.out" | head -25; fi; }
 # a command that must fail, and say something
@@ -194,12 +197,12 @@ check "build needs the key first" refuses "no key yet" rl build
 mkkey() {
     rl key >/dev/null || return 1
     [ "$(stat -c %a "$base/chave")" = 700 ] && [ -s "$base/koema-local.asc" ] || return 1
-    fpr=$(gpg --batch --show-keys --with-colons "$base/koema-local.asc" | awk -F: '$1 == "fpr" {print $10; exit}')
+    fpr=$(GNUPGHOME="$W/gnupg-vazio" gpg --batch --show-keys --with-colons "$base/koema-local.asc" | awk -F: '$1 == "fpr" {print $10; exit}')
     [ -n "$fpr" ] || return 1
-    gpg --batch --show-keys --with-colons "$base/koema-local.asc" | awk -F: '$1 == "uid" && $10 !~ /@/ {f = 1} END {exit !f}'
+    GNUPGHOME="$W/gnupg-vazio" gpg --batch --show-keys --with-colons "$base/koema-local.asc" | awk -F: '$1 == "uid" && $10 !~ /@/ {f = 1} END {exit !f}'
 }
 check "the key is made, mode 700, public half exported, identity without an address" mkkey
-fpr=$(gpg --batch --show-keys --with-colons "$base/koema-local.asc" | awk -F: '$1 == "fpr" {print $10; exit}')
+fpr=$(GNUPGHOME="$W/gnupg-vazio" gpg --batch --show-keys --with-colons "$base/koema-local.asc" | awk -F: '$1 == "fpr" {print $10; exit}')
 key_again() { rl key | grep -q 'already exists'; }
 check "the key command is repeatable" key_again
 realkey() {

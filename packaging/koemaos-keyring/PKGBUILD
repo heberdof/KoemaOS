@@ -5,10 +5,10 @@
 # signing subkey, and the emergency key.
 pkgname=koemaos-keyring
 pkgver=1
-pkgrel=1
+pkgrel=2
 pkgdesc='KoemaOS: the public key of its package repository'
 arch=(any)
-url='https://github.com/koemaos/KoemaOS'
+url='https://github.com/heberdof/KoemaOS'
 license=(GPL-3.0-or-later)
 install=koemaos-keyring.install
 source=(koemaos.gpg koemaos-trusted koemaos-revoked)

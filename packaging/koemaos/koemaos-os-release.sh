@@ -4,5 +4,7 @@
 # another one owns, so the koemaos package keeps its copy in /usr/share/koemaos and this puts it
 # in place. /etc/os-release is the symlink to /usr/lib/os-release, and the console login
 # (/etc/issue) takes the name from it.
+# as root: the tools by their names below are the system's
+PATH=/usr/bin; export PATH
 install -m644 /usr/share/koemaos/os-release /usr/lib/os-release.new &&
     mv -f /usr/lib/os-release.new /usr/lib/os-release

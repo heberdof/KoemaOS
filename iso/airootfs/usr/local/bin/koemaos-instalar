@@ -31,8 +31,17 @@ fechar_aviso() {
     return 0
 }
 
+# how many times the installer's log says $1, since the live system started. Leaving without installing also
+# ends in 0: only the log, which is root's and is never emptied, tells one from the other
+no_registro() {
+    local n
+    n=$($SUDO grep -cs "$1" /tmp/anaconda.log)
+    echo "${n:-0}"
+}
+
 # --texto: keeps the window open at the end, so an error is read and not lost with the window
 texto() {
+    local rc aberto comecou terminou
     if ha_instalador; then
         echo "O instalador já está aberto: use a janela dele, ou feche-o antes de abrir este."
         printf 'Tecle Enter para fechar esta janela. '
@@ -44,6 +53,9 @@ texto() {
         echo
     fi
     $SUDO "$SELF" --limpar-fonte
+    aberto=$(no_registro 'anaconda called with cmdline')
+    comecou=$(no_registro 'The installation has started')
+    terminou=$(no_registro 'The installation has finished')
     $SUDO anaconda --text --liveinst
     rc=$?
     # the installer's D-Bus daemon and modules do not always leave with it: what is left goes
@@ -51,7 +63,13 @@ texto() {
     $SUDO pkill -TERM -f '[p]yanaconda\.modules\.|[a]naconda/start-module|[a]naconda-bus\.conf' 2> /dev/null
     echo
     if [ "$rc" -eq 0 ]; then
-        echo "Instalação terminada: reinicie o computador e tire o pendrive."
+        if [ "$(no_registro 'The installation has finished')" -gt "$terminou" ]; then
+            echo "Instalação terminada: reinicie o computador e tire o pendrive."
+        # only if the log has this run from its first line: one that was lost or cut says nothing
+        elif [ "$(no_registro 'anaconda called with cmdline')" -gt "$aberto" ] \
+            && [ "$(no_registro 'The installation has started')" -eq "$comecou" ]; then
+            echo "Nada foi instalado."
+        fi
     else
         echo "O instalador terminou com erro (código $rc). Veja a mensagem acima."
     fi
@@ -63,11 +81,17 @@ texto() {
 # the page did not come up (the reason, one sentence, in /run/anaconda/motivo), the installer's status otherwise
 wd=
 an=
-# The mount of the installation source (the live image) that an installer killed hard leaves behind: the next
-# one would stop with "the mount point is already in use". --limpar-fonte (root) does only this.
+# What the installer before left mounted, or the next one would stop: the installation source (the live image),
+# when it was killed hard, and the installed system, which Anaconda never unmounts on a real computer.
+# --limpar-fonte (root) does only this.
 limpar_fonte() {
     local m
-    for m in $(findmnt -rn -o TARGET | grep '^/run/install/sources/' | sort -r); do
+    # Anaconda binds the session's own /run in there: while the two are shared, unmounting what is in the copy
+    # (a pen drive in /run/media) unmounts the person's too
+    for m in /mnt/sysimage /mnt/sysroot; do
+        mount --make-rprivate "$m" 2> /dev/null
+    done
+    for m in $(findmnt -rn -o TARGET | grep -E '^(/run/install/sources/|/mnt/sys(image|root)(/|$))' | sort -r); do
         umount "$m" 2> /dev/null
     done
     return 0

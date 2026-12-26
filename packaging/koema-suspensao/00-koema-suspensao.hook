@@ -1,0 +1,15 @@
+# Holds back a transaction that changes an installed package while the project has the updates suspended.
+# The name comes before every other hook that runs before a transaction: 60-mkinitcpio-remove takes the kernel out of
+# /boot, and a transaction stopped after it leaves a machine that does not start.
+# Only the exit code 75 stops: a script that is missing, broken or killed lets the update go on. And nothing here that
+# some version of pacman might not know: an unknown key stops every transaction of every machine.
+[Trigger]
+Type = Package
+Operation = Upgrade
+Target = *
+
+[Action]
+Description = Checking whether system updates are suspended...
+When = PreTransaction
+Exec = /bin/sh -c '/usr/lib/koema-suspensao/decide; [ $? -eq 75 ] || exit 0; exit 1'
+AbortOnFail

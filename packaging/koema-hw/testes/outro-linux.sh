@@ -4,14 +4,27 @@
 # shellcheck disable=SC2016 # single quotes on purpose: the fixtures are literal text
 set -eu
 script=$(cd "$(dirname "$0")/.." && pwd)/42_koema-outro-linux
+fail() { echo "FAIL: $1" >&2; exit 1; }
+# as root a slip would reach the disks: the real tools can read them then
+[ "$(id -u)" != 0 ] || fail "run it as an ordinary user, never as root"
 t=$(mktemp -d)
 trap 'rm -rf "$t"' EXIT
-KOEMA_OUTRO_LINUX_TESTE=1
-export KOEMA_OUTRO_LINUX_TESTE
+# stand-ins for the programs that look at the disks: they only note that they were called, and list
+# none. One that does not run (a noexec /tmp) would leave its place to the real one, next in the PATH
+mkdir "$t/bin"
+for name in findmnt os-prober lsblk; do
+    printf '#!/bin/sh\necho %s >> "%s/called"\n' "$name" "$t" > "$t/bin/$name"
+    chmod +x "$t/bin/$name"
+    "$t/bin/$name" 2> /dev/null || fail "the stand-in of $name does not run in $t (noexec?): set TMPDIR to another folder"
+done
+rm "$t/called"
+# the whole file, as it is installed: with os-prober off its `main` returns at once, and the functions stay
+# shellcheck disable=SC2034 # the script reads it
+GRUB_DISABLE_OS_PROBER=true
 # shellcheck disable=SC1090
 . "$script"
+unset GRUB_DISABLE_OS_PROBER
 
-fail() { echo "FAIL: $1" >&2; exit 1; }
 uuid=aaaa-1111
 # sv NAME [OS-RELEASE LINE]: a subvolume with a menu, and optionally an os-release
 sv() {
@@ -82,7 +95,13 @@ echo "$out" | grep -qF 'subvolume @)' && fail "already listed: $out"
 echo "$out" | grep -qF 'subvolume @b)' || fail "the other one is missing: $out"
 
 # a script of /etc/default/grub with os-prober off: nothing, success, even run as a program
-out=$(GRUB_DISABLE_OS_PROBER=true KOEMA_OUTRO_LINUX_TESTE='' sh "$script")
+out=$(PATH="$t/bin:$PATH" GRUB_DISABLE_OS_PROBER=true sh "$script")
 [ -z "$out" ] || fail "os-prober off must print nothing"
+[ ! -e "$t/called" ] || fail "os-prober off must not look at the disks"
+
+# otherwise it looks at them, and no variable of a test turns that off
+out=$(PATH="$t/bin:$PATH" KOEMA_OUTRO_LINUX_TESTE=1 sh "$script")
+[ -z "$out" ] || fail "no btrfs must print nothing: $out"
+[ "$(tr '\n' ' ' < "$t/called")" = "findmnt os-prober lsblk " ] || fail "the disks were not looked at"
 
 echo "outro linux do grub: ok"

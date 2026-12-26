@@ -50,7 +50,7 @@ ls "$W/v1" | grep -q ':' || { echo "the package with an epoch has no : in its na
 
 # --- the script beside the throwaway keyring; the cache; the bucket
 mkdir -p "$W/root/scripts" "$W/root/packaging/koemaos-keyring" "$W/xdg/koema" "$W/s3/koemaos"
-cp "$repo_root/scripts/publicar-repo.sh" "$W/root/scripts/"
+cp "$repo_root/scripts/publicar-repo.sh" "$repo_root/scripts/ensaio-atualizacao.sh" "$W/root/scripts/"
 cp "$W/kr/"* "$W/root/packaging/koemaos-keyring/"
 docker run -d --name "$cname" --network host --user "$(id -u):$(id -g)" -v "$W/s3:/data" rclone/rclone:latest \
     serve s3 --addr "127.0.0.1:$S3PORT" --auth-key "CHAVEDETESTE,SEGREDODETESTE" /data >/dev/null
@@ -64,6 +64,11 @@ usar() { # usar <version> [previous version]: that repository becomes repo (and 
     rm -rf "$W/xdg/koema/repo" "$W/xdg/koema/repo.anterior"
     mkdir -p "$W/xdg/koema/repo"; cp -a "$W/$1" "$W/xdg/koema/repo/x86_64"; echo "real $fpr" > "$W/xdg/koema/repo/.kind"
     [ -z "${2:-}" ] || { mkdir -p "$W/xdg/koema/repo.anterior"; cp -a "$W/$2" "$W/xdg/koema/repo.anterior/x86_64"; echo "real $fpr" > "$W/xdg/koema/repo.anterior/.kind"; }
+    aprovar
+}
+aprovar() { # the record an approved update rehearsal leaves (the rehearsal itself has its own test)
+    { printf 'formato=1\nresultado=aprovado\ndata=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+      (cd "$W/xdg/koema/repo/x86_64" && LC_ALL=C sh -c 'sha256sum -- koemaos.db koemaos.db.sig koemaos.files koemaos.files.sig *.pkg.tar.zst *.pkg.tar.zst.sig'); } > "$W/xdg/koema/repo.ensaio"
 }
 pub() { XDG_CACHE_HOME="$W/xdg" KOEMA_R2_CONF="$W/r2.conf" sh "$W/root/scripts/publicar-repo.sh" "$@" > "$W/out.log" 2>&1; }
 no_bucket() { ls "$W/s3/koemaos/x86_64" 2>/dev/null | sort | tr '\n' ' '; }
@@ -88,11 +93,20 @@ usar v1
 chmod 644 "$W/r2.conf"
 check "a key file others can read: refused" sh -c "XDG_CACHE_HOME='$W/xdg' KOEMA_R2_CONF='$W/r2.conf' sh '$W/root/scripts/publicar-repo.sh' 2>&1 | grep -q 'mode 600'"
 chmod 600 "$W/r2.conf"
+rm "$W/xdg/koema/repo.ensaio"
+check "--enviar without an approved update rehearsal: refused" sh -c "XDG_CACHE_HOME='$W/xdg' KOEMA_R2_CONF='$W/r2.conf' sh '$W/root/scripts/publicar-repo.sh' --enviar 2>&1 | grep -q 'Envio recusado'"
+aprovar; sed -i 's/^data=.*/data=2026-01-01T00:00:00Z/' "$W/xdg/koema/repo.ensaio"
+check "--enviar with an approval older than 24 hours: refused" sh -c "XDG_CACHE_HOME='$W/xdg' KOEMA_R2_CONF='$W/r2.conf' sh '$W/root/scripts/publicar-repo.sh' --enviar 2>&1 | grep -q venceu"
+check "  and nothing went to the bucket" test -z "$(no_bucket)"
 check "the rehearsal runs" pub
 check "the rehearsal names what it would send and says nothing was sent" sh -c "grep -q 'prova-a-1-1-any.pkg.tar.zst' '$W/out.log' && grep -q 'nothing was sent' '$W/out.log'"
 check "the rehearsal wrote nothing in the bucket" test -z "$(no_bucket)"
 
+# the state of the system updates, sent by another script, lives beside x86_64/
+mkdir -p "$W/s3/koemaos/estado"; echo formato=1 > "$W/s3/koemaos/estado/atualizacoes"
+
 # --- the first sending
+aprovar
 check "v1 is sent and the public address verifies" sh -c "XDG_CACHE_HOME='$W/xdg' KOEMA_R2_CONF='$W/r2.conf' sh '$W/root/scripts/publicar-repo.sh' --enviar 2>&1 | grep -q '^verified at'"
 check "a client gets v1 (the package with an epoch too)" cliente 1
 check "the bucket has the database as real objects and no .tar.gz" sh -c "cd '$W/s3/koemaos/x86_64' && [ -f koemaos.db ] && [ ! -L koemaos.db ] && [ -f koemaos.db.sig ] && ! ls | grep -q 'tar.gz'"
@@ -120,6 +134,8 @@ antes=$(no_bucket; md5sum "$W/s3/koemaos/x86_64/koemaos.db" | cut -c1-32)
 check "a package of the same name with other bytes: refused" sh -c "XDG_CACHE_HOME='$W/xdg' KOEMA_R2_CONF='$W/r2.conf' sh '$W/root/scripts/publicar-repo.sh' --enviar 2>&1 | grep -q 'REFUSED: prova-b-1-1-any.pkg.tar.zst'"
 check "  and the bucket is as it was" test "$antes" = "$(no_bucket; md5sum "$W/s3/koemaos/x86_64/koemaos.db" | cut -c1-32)"
 check "  a client still gets v3" cliente 3
+
+check "estado/ is as it was after every sending" sh -c "[ \"\$(cat '$W/s3/koemaos/estado/atualizacoes')\" = formato=1 ] && [ \"\$(ls '$W/s3/koemaos/estado')\" = atualizacoes ]"
 
 echo "== $ok ok, $failed failed"
 [ "$failed" = 0 ]

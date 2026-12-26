@@ -4,6 +4,8 @@ O ambiente gráfico próprio do KoemaOS: o compositor Wayland e o conjunto de su
 
 ## Language
 
+No espanhol, todos os programas tratam a pessoa por «tú», nunca por «usted»; escreve-se «video», «equipo» para o computador, «máquina virtual», e a pasta «Vídeos» fica com acento.
+
 **KoemaOS**:
 A distribuição Linux de base Arch Linux para a qual este ambiente gráfico é feito, tratada no masculino ("o KoemaOS"), instalada por uma imagem (ISO) com o instalador do Koema. O nome do sistema, no `os-release` e na imagem (`koemaos-AAAA.MM.DD-x86_64.iso`), é KoemaOS (`ID=koemaos`, `ID_LIKE=arch`); "baseado no Arch Linux" diz de onde ele vem, mas o nome Arch não é dado ao sistema.
 
@@ -113,7 +115,7 @@ A caixa pequena com o nome ou o resumo de um item (um Ícone de aplicativo, o re
 _Avoid_: tooltip, balão
 
 **Mostrar a área de trabalho**:
-A ação do Koema Comp que minimiza todas as janelas à vista num monitor e, pedida de novo sem nada ter mudado, as devolve como estavam. Pedida pela faixa no canto da Barra de Tarefas (que só aparece com o ponteiro ou o teclado nela), por atalho ou pelo Canal de consultas. Aqui "área de trabalho" é o fundo da tela, não uma Área de Trabalho.
+A ação do Koema Comp que minimiza todas as janelas à vista num monitor e, pedida de novo sem outra janela aberta, devolvida ou minimizada desde então, as devolve como estavam. Pedida pela faixa no canto da Barra de Tarefas (que só aparece com o ponteiro ou o teclado nela), por atalho ou pelo Canal de consultas. Aqui "área de trabalho" é o fundo da tela, não uma Área de Trabalho.
 _Avoid_: show desktop, espiar
 
 
@@ -363,6 +365,18 @@ _Avoid_: aplicativo preferido, default app
 **Loja**:
 O aplicativo do KoemaOS para procurar, instalar e remover aplicativos, de todas as Fontes; por extenso, Loja do KoemaOS. Não atualiza nada: isso é da página Atualizações do Painel de Configurações.
 _Avoid_: gerenciador de pacotes, central de programas, Galeria (é a de Widgets), instalador (é o do sistema)
+
+**Suspensão das atualizações**:
+O período em que o KoemaOS não atualiza o sistema, por decisão do projeto, porque uma atualização deixaria o computador quebrado. Vale para todas as máquinas, traz um Motivo da suspensão e um prazo, e termina pela Liberação ou pelo vencimento do prazo. Os aplicativos em Flatpak e AppImage continuam atualizando.
+_Avoid_: bloqueio (é o da tela, e o de um pacote no `pacman.conf`), trava (travado é o Flatpak preso numa versão), pausa, congelamento
+
+**Liberação**:
+O fim de uma Suspensão das atualizações declarado pelo projeto, quando o problema foi resolvido. O vencimento do prazo não é Liberação: nele ninguém declarou nada.
+_Avoid_: desbloqueio, destravar
+
+**Motivo da suspensão**:
+A frase curta, para leigos, que diz por que há uma Suspensão das atualizações; aparece em todo aviso dela.
+_Avoid_: descrição, justificativa, mensagem
 
 **Fonte**:
 De onde a Loja instala: repositórios, Flatpak, AppImage e AUR. Os repositórios estão sempre ligados; as outras três vêm desligadas e são ligadas nas configurações da Loja. Quando puder se confundir com a letra do texto, "Fonte da Loja".

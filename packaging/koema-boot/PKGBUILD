@@ -9,7 +9,7 @@ pkgver=r0.0000000
 pkgrel=1
 pkgdesc="KoemaOS boot look: GRUB menu theme, plain entry names and the boot animation"
 arch=(any)
-url='https://github.com/koemaos/KoemaOS'
+url='https://github.com/heberdof/KoemaOS'
 license=(GPL-3.0-or-later)
 # grub: the tools the scripts call (grub-script-check) and the folder the theme goes in. gawk is not needed:
 # koema-boot uses only what POSIX awk has. plymouth: the animation and the hook of the boot image; mkinitcpio

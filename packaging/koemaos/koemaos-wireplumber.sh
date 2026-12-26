@@ -9,6 +9,8 @@
 # every install or upgrade of WirePlumber or of koemaos. Nothing is touched when the handler is not
 # exactly the expected one (WirePlumber changed or fixed it): the hook never fails a transaction,
 # and the line already there is left as it is. Takes effect at the next login.
+# as root: the tools by their names below are the system's
+PATH=/usr/bin; export PATH
 f=${1:-/usr/share/wireplumber/scripts/monitors/alsa.lua}
 [ -f "$f" ] || exit 0
 grep -q '^function removeDevice *(parent, id)' "$f" || {

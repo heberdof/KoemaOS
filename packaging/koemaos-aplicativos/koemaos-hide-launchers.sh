@@ -7,6 +7,8 @@
 # package brings the files back as upstream wrote them (the hook's Targets are this same list).
 # NoDisplay goes right under [Desktop Entry]: at the end of the file a [Desktop Action] group
 # could take the key.
+# as root: the tools by their names below are the system's
+PATH=/usr/bin; export PATH
 for f in footclient foot-server qv4l2 qvidcap vim cups lstopo; do
     file=/usr/share/applications/$f.desktop
     [ -f "$file" ] || continue

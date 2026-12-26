@@ -4,10 +4,10 @@
 # Arch container and checks it with the three local packages installed beside it.
 pkgname=koemaos
 pkgver=0.1.14
-pkgrel=5
+pkgrel=10
 pkgdesc='KoemaOS: the Koema desktop and the system services it needs, enabled by preset'
 arch=(any)
-url='https://github.com/koemaos/KoemaOS'
+url='https://github.com/heberdof/KoemaOS'
 license=(GPL-3.0-or-later)
 # Why each one is here: servicos.md (installed in /usr/share/doc/koemaos).
 # The screen reader is Orca: speech-dispatcher with espeak-ng speaks, at-spi2-core is the accessibility bus.
@@ -50,10 +50,12 @@ depends=(
   koema-lock
   koema-hw
   koema-boot
+  koema-suspensao
   sudo
   libpwquality
   gnome-keyring
   libsecret
+  libnotify
   orca
   speech-dispatcher
   espeak-ng
@@ -92,22 +94,24 @@ source=(
   start-here-koema.svg
   koemaos-wireplumber.sh
   koemaos-wireplumber.hook
+  69-koemaos-texttopdf.conf
+  koemaos-gcr-ssh-agent.conf
 )
 sha256sums=(
-  84cd43aa45d3d17919dea0afe948696481df6cc4b4459bedcfced2c00b9482ee
+  59152b8fd2bfff78e2c76adae340f47bd045688ab0e0f8753290f336dae2f317
   65ae53cdc6fd4d323e8bab7796c0f743744d181897a349bccdc2e4259cf60cfc
   6d6fa3b3fc77836445c55e94d9da3d823ee8ed907e778e2014f8dde4a3c2b3fd
-  2f1ec501efc2c2fd98ae4fcdaf696db0f88dfb652f17b87e6bdba2b0bf0642cd
+  08ce8baa564a2f5779f2fcb767693792add55bc1d1a5e6324fcc8888b1554fee
   2da1c7b31484224b2d88fe919414e8dbaa2ac66835a44b096f0a18166b5d87f9
   1412fda4ef610d946bc660e9aa92e0c1a0e552f6820a2c1382c03360d9348dd5
-  ab4b170af8d9209356576298daf3ff1044599240514afc9bd3a4e4a23ce44181
+  a87aa3567ae235a39a97e71e755c9158af3c4139c7bd4c1ba33b575a91b27275
   e3d2020c6e0f3ff950a9ec384362a0962ef337044614317308893dd388cc2701
   794ba0bdb179365d26ed70b30b3e157d2728516acc2f2c336d473f7202fb4b93
   a5c45a7230e6447d6b1fd4e454b9925081942c985ae8d3c237121ff790078836
   7fbcc3d45b84886116d27d744d403f7f924b46069392e6210635fff4debb8512
   ef27ae559017e0bf6a5c58f22d829575ecca65882d2d26dc28136f7bc63745cb
-  76c0fd20a54e2a9e37b06c377b6b76ed5001cf7e88f2cf39ac97ccf83916de0c
-  ea3c930d2c55ad151c81889c2ca990dce690916e96b3d11a017964ae59b2a3d6
+  dbb4ee8f6f981734ba60a54c26ff4174f1f98ed3c4e6b6f132b15463a627b674
+  a653a016d9069a522c0319175cb111f95b7ce6734845326ce283b0a6c1bcde29
   3f72e72155560e001b9a4936e294e27db167f9897644e380fdda589d9e1b7d2e
   f32f150330cc1c25f34a0a2a53f891119b3b9a410ffb723073e1c8ef6e3f3fa6
   df36cd014c7cad5801a9a5dec0de7f2e7424f734b49bb65ee6d3a97247cb4947
@@ -115,8 +119,10 @@ sha256sums=(
   572efd8274222155087758c2fcc8a40fc02dec29f1d9700bf7bf5c8e651c0543
   20a3963ac057129af9eac29d814fb24c6787ea1c0b0410c517df92f16331beff
   0d98962cd44a84d67af359fda72df6a2137bd8f2e121228fe95d2e5086a3f1bf
-  2e581baf54f661e0182ffd2d33882d51f052c9e30bfb58deb1fc5b90da5f063d
+  c7564411f773b483f8f9f3b691c9b864e430d6831dbaffc7db3cafcfdadce5a5
   22c5d5e8ecca167cc1a6b224b9a3fc4afe20efa0d0dc06a99914c8ad10f10d0b
+  4fe8eebfc9a6ab1603fe6264c9ffba7f9d7c9a7a54ed62c655e18b5f167f1329
+  a377578bbf8092b5c8e391b8df1fa4fa479d1680a244cda9cb4ef657e78bd98b
 )
 
 package() {
@@ -160,8 +166,11 @@ package() {
   install -Dm644 koemaos-earlyoom.conf "$pkgdir/usr/lib/systemd/system/earlyoom.service.d/10-koemaos.conf"
   # The speech dispatcher leaves a minute after the screen reader does (the package's unit never lets it)
   install -Dm644 koemaos-speech-dispatcher.conf "$pkgdir/usr/lib/systemd/user/speech-dispatcher.service.d/koemaos.conf"
+  # The keyring's ssh agent leaves the address of another one alone
+  install -Dm644 koemaos-gcr-ssh-agent.conf "$pkgdir/usr/lib/systemd/user/gcr-ssh-agent.socket.d/koemaos.conf"
   # The system sound comes back to a sound card another program gave back: one line added to
   # WirePlumber's ALSA monitor in place, after every upgrade of it (see the script for why and when)
   install -Dm644 koemaos-wireplumber.hook -t "$pkgdir/usr/share/libalpm/hooks"
   install -Dm755 koemaos-wireplumber.sh "$pkgdir/usr/share/libalpm/scripts/koemaos-wireplumber"
+  install -Dm644 69-koemaos-texttopdf.conf -t "$pkgdir/etc/fonts/conf.d"
 }

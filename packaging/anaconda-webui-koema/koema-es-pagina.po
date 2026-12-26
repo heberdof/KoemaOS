@@ -97,7 +97,7 @@ msgstr "Después de la instalación, Windows revisa el disco reducido (chkdsk) l
 
 #: src/koema/koema-es-pagina
 msgid "WARNING: Secure Boot is on in the firmware (the motherboard's setup) of this computer. KoemaOS's boot loader is not signed yet, so while Secure Boot stays on the computer will not start KoemaOS. Turn it off before going on: restart, enter the firmware setup (usually Del, F2 or F10 right after turning the computer on), find \"Secure Boot\" in the Security or Boot tab, set it to Disabled, save, and open the installer again."
-msgstr "ATENCIÓN: el Secure Boot está activado en el firmware (la configuración de la placa base) de esta computadora. El cargador de arranque de KoemaOS aún no está firmado y, mientras el Secure Boot siga activado, la computadora no iniciará KoemaOS. Desactívalo antes de continuar: reinicia, entra a la configuración del firmware (por lo general con Supr (Del), F2 o F10 justo al encender la computadora), busca \"Secure Boot\" en la pestaña Seguridad (Security) o Arranque (Boot), cámbialo a Desactivado (Disabled), guarda y abre el instalador de nuevo."
+msgstr "ATENCIÓN: el Secure Boot está activado en el firmware (la configuración de la placa base) de este equipo. El cargador de arranque de KoemaOS aún no está firmado y, mientras el Secure Boot siga activado, el equipo no iniciará KoemaOS. Desactívalo antes de continuar: reinicia, entra a la configuración del firmware (por lo general con Supr (Del), F2 o F10 justo al encender el equipo), busca \"Secure Boot\" en la pestaña Seguridad (Security) o Arranque (Boot), cámbialo a Desactivado (Disabled), guarda y abre el instalador de nuevo."
 
 #: src/koema/koema-es-pagina
 msgid "Automatically set date and time, using time servers"
@@ -241,8 +241,110 @@ msgstr "Anoté la contraseña de recuperación"
 
 #: src/koema/koema-es-pagina
 msgid "Only letters without accents, digits and the common symbols: it is typed when the computer starts, before any keyboard is loaded."
-msgstr "Solo letras sin acentos, números y los símbolos comunes: se escribe cuando la computadora enciende, antes de que se cargue cualquier teclado."
+msgstr "Solo letras sin acentos, números y los símbolos comunes: se escribe cuando el equipo enciende, antes de que se cargue cualquier teclado."
 
 #: src/koema/koema-es-pagina
 msgid "Device tree for $0"
 msgstr "Árbol de dispositivos de $0"
+
+# What upstream says with "usted", said with "tu". Adapted from po/es.po of the anaconda-webui 90 release tarball;
+# its translators are the ones named at the top of that file, copyright Red Hat, Inc.
+#: src/koema/koema-es-pagina
+msgid "'$0' must be on an EFI System Partition. The selected partition uses a FAT filesystem, but is not marked as an ESP. Set the partition type to EFI System and enable the esp flag."
+msgstr "'$0' debe estar en una Partición de Sistema EFI. La partición seleccionada utiliza un sistema de archivos FAT, pero no está marcada como ESP. Pon el tipo de la partición en Sistema EFI y habilita el indicador ‘esp’."
+
+#: src/koema/koema-es-pagina
+msgid "Assign partitions to mount points. Useful for pre-configured custom layouts."
+msgstr "Asigna particiones para puntos de montaje. Útil para despliegues personales pre-configurados."
+
+#: src/koema/koema-es-pagina
+msgid "By continuing to use this software, you understand and accept the risks associated with pre-released software, that you intend to use this for testing and development purposes only and are willing to report any bugs or issues in order to enhance this work."
+msgstr "Al continuar utilizando este software, entiendes y aceptas los riesgos asociados con el software previo al lanzamiento, que lo utilizarás para pruebas y desarrollo únicamente, y que estás dispuesto a informar de cualquier defecto o problema que encuentres con el fin de mejorar este trabajo."
+
+#: src/koema/koema-es-pagina
+msgid "Click 'Next' again to proceed despite these warnings."
+msgstr "Pulsa 'Siguiente' de nuevo para proceder a pesar de estos avisos."
+
+#: src/koema/koema-es-pagina
+msgid "Correct these issues before continuing."
+msgstr "Corrige esas incidencias antes de continuar."
+
+#: src/koema/koema-es-pagina
+msgid "For better security, avoid using the root account directly. Instead, use the local account above to manage the system."
+msgstr "Para mejor seguridad, evita utilizar la cuenta root directamente. En su lugar, utiliza la cuenta local para gestionar el sistema."
+
+#: src/koema/koema-es-pagina
+msgid "If you are configuring partitions the following are required:"
+msgstr "Si estás configurando particiones se requiere lo siguiente:"
+
+#: src/koema/koema-es-pagina
+msgid "If you do not understand or accept the risks, then please exit this program."
+msgstr "Si no entiendes o no aceptas los riesgos, por favor sal de este programa."
+
+#: src/koema/koema-es-pagina
+msgid "Invalid RAID configuration detected. If your RAID array is created directly on top of disks, a partition table must be created on the array. If your RAID array is created on top of partitions, it must contain a single filesystem or format (e.g., LVM PV). Any existing partitions on this array will be ignored."
+msgstr "Detectada configuración RAID no válida. Si tu colección RAID se crea directamente en la cima de discos, debe crearse una tabla de partición en la colección. Si tu colección RAID se crea en la cima de las particiones, debe contener un único sistema de archivos o formato (p.ej. LVM PV). Cualquiera de las particiones existentes en esta colección serán ignoradas."
+
+#: src/koema/koema-es-pagina
+msgid "Jump to first incomplete step"
+msgstr "Ve al primer paso incompleto"
+
+#: src/koema/koema-es-pagina
+msgid "Keep current disk layout and use available space, to dual-boot with another OS."
+msgstr "Mantén la disposición actual y utiliza el espacio disponible, para arranque dual con otro SO."
+
+#: src/koema/koema-es-pagina
+msgid "No valid VConsole keymap can be obtained for the selected keyboard layout(s). Please make a different keyboard layout selection."
+msgstr "Ningún mapa de teclado de VConsole puede ser obtenido para la distribución(es) de teclado seleccionadas. Utiliza una selección de distribución de teclado diferente."
+
+#: src/koema/koema-es-pagina
+msgid "Notice: This is pre-released software that is intended for development and testing purposes only. Do NOT use this software for any critical work or for production environments."
+msgstr "Aviso: Este es un software previo al lanzamiento estable, para desarrollo y prueba únicamente. NO lo utilices para ningún trabajo importante ni en entornos de producción."
+
+#: src/koema/koema-es-pagina
+msgid "Please select at least one disk to continue"
+msgstr "Selecciona al menos un disco para continuar"
+
+#: src/koema/koema-es-pagina
+msgid "Removing a filesystem will permanently delete all of the data it contains. Resizing a partition can free up unused space, but is not risk-free. Be sure to have backups of anything important before reclaiming space."
+msgstr "Quitar un sistema de archivos eliminará permanentemente todos los datos que contiene. Redimensionar una partición puede liberar espacio no utilizado, pero no está libre de riesgos. Asegúrate de que tienes copias de respaldo de cualquier cosa importante antes de reclamar espacio."
+
+#: src/koema/koema-es-pagina
+msgid "Select a device"
+msgstr "Selecciona un dispositivo"
+
+#: src/koema/koema-es-pagina
+msgid "Some installation steps still need to be completed before you can continue."
+msgstr "Algunos pasos de la instalación aún necesitan ser completados antes de que puedas continuar."
+
+#: src/koema/koema-es-pagina
+msgid "The selected default keyboard layout does not support ASCII characters. Please choose an ASCII-capable layout as the default."
+msgstr "La distribución seleccionada del teclado por defecto no admite caracteres ASCII. Elige una distribución compatible con ASCII como predeterminada."
+
+#: src/koema/koema-es-pagina
+msgid "The storage editor lets you resize, delete, and create partitions. It can set up LVM and much more. It is meant to be used as an advanced utility and not intended to be used in a typical installation."
+msgstr "El editor de almacenaje te permite redimensionar, borrar y crear particiones. Puede configurar LVM y mucho más. Es una herramienta avanzada, no pensada para una instalación típica."
+
+#: src/koema/koema-es-pagina
+msgid "This layout will be used for unlocking your system on boot"
+msgstr "Esta distribución será utilizada para desbloquear tu sistema al arrancar"
+
+#: src/koema/koema-es-pagina
+msgid "To continue, select the devices to install to."
+msgstr "Para continuar, selecciona los dispositivos a los que instalar."
+
+#: src/koema/koema-es-pagina
+msgid "To use this option, resize or remove existing partitions to free up at least $0."
+msgstr "Para utilizar esta opción, redimensiona o quita particiones existentes para liberar al menos $0."
+
+#: src/koema/koema-es-pagina
+msgid "You can either free up enough space here and let the installer handle the rest or manually set up partitions."
+msgstr "Puedes liberar suficiente espacio aquí y dejar que el instalador se encargue del resto o bien configurar manualmente las particiones."
+
+#: src/koema/koema-es-pagina
+msgid "You must be connected to a network to enable automatic date and time."
+msgstr "Debes estar conectado a una red para habilitar automáticamente la fecha y la hora."
+
+#: src/koema/koema-es-pagina
+msgid "Close storage editor"
+msgstr "Cierra el editor de almacenaje"

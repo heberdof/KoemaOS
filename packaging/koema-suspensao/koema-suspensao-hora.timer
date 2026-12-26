@@ -1,0 +1,6 @@
+[Unit]
+Description=Ask for the state of the KoemaOS system updates every hour, while they are suspended
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=5min

@@ -41,7 +41,7 @@ Você precisa do GnuPG: no Linux ele costuma já estar instalado (`gpg`); no mac
 Gpg4win.
 
 1. Pegue a chave pública do projeto. Ela é o arquivo `packaging/koemaos-keyring/koemaos.gpg` do repositório
-   `https://github.com/koemaos/KoemaOS`. Importe:
+   `https://github.com/heberdof/KoemaOS`. Importe:
    ```
    gpg --import koemaos.gpg
    ```

@@ -1,0 +1,16 @@
+# The boot menu gets the entries of our files in /etc/grub.d (the safe video, the automatic way back, the other
+# Linux systems): made again whenever this package arrives or changes, with a kernel in the transaction or not.
+# After it, never from the package's own script: in the middle of a transaction with a kernel, mkinitcpio has taken
+# the old kernel out of /boot and has not put the new one there, and the menu would come out without the system.
+# pacman runs hooks in name order: this one is after 90-mkinitcpio-install (kernel and boot image) and after
+# koema-boot-tema (the menu names the fonts of the theme).
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = koema-hw
+
+[Action]
+Description = Updating the KoemaOS boot menu...
+When = PostTransaction
+Exec = /usr/share/libalpm/scripts/koema-hw-menu

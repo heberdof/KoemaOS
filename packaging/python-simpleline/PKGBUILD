@@ -6,7 +6,7 @@
 pkgname=python-simpleline
 _name=simpleline
 pkgver=1.9.2
-pkgrel=4
+pkgrel=5
 pkgdesc='Text UI framework (the one Anaconda'\''s text interface is built on)'
 arch=(any)
 url='https://github.com/rhinstaller/python-simpleline'
@@ -15,10 +15,12 @@ depends=(glib2 python python-gobject)
 makedepends=(gettext python-build python-installer python-setuptools python-wheel)
 source=("$pkgname-$pkgver.tar.gz::$url/releases/download/$pkgver/$_name-$pkgver.tar.gz"
         0001-sim-e-nao-no-sim-ou-nao.patch
-        0002-titulo-da-tela-traduzivel.patch)
+        0002-titulo-da-tela-traduzivel.patch
+        0003-espanhol-e-a-pausa.patch)
 sha256sums=('ff3f941f82aa00f6e8326e9ae5d2adaf265cd227e3890d2051c3514b124467cb'
             '33ef24c83e7911e7e8447d65d20b7c6ce67211decc744c555468a8a68f90e7ff'
-            '2885dca0524577692c6d7af25fbef4ba48a0c6cdbded98865e0c20eb453a07d1')
+            '2885dca0524577692c6d7af25fbef4ba48a0c6cdbded98865e0c20eb453a07d1'
+            'b42251594d9fab09e49434f9a01a875582f33cb656a21714188c4a65f38c6f18')
 
 prepare() {
   cd "$_name-$pkgver"
@@ -26,17 +28,26 @@ prepare() {
   patch -Np1 -i "$srcdir/0001-sim-e-nao-no-sim-ou-nao.patch"
   # The title of a screen ("Question") goes through gettext
   patch -Np1 -i "$srcdir/0002-titulo-da-tela-traduzivel.patch"
+  # Spanish in the tu form, "sí" or "si" for yes, and the pause of a long text in both languages
+  patch -Np1 -i "$srcdir/0003-espanhol-e-a-pausa.patch"
 }
 
 build() {
   cd "$_name-$pkgver"
   python -m build --wheel --no-isolation
-  # The installer's "Responda 'yes' ou 'no'" prompt is this library's; only pt_BR
-  msgfmt po/pt_BR.po -o po/pt_BR.mo
+  # The installer's "Responda 'yes' ou 'no'" prompt is this library's; only the
+  # installer's languages
+  local language
+  for language in pt_BR es; do
+    msgfmt "po/$language.po" -o "po/$language.mo"
+  done
 }
 
 package() {
   cd "$_name-$pkgver"
   python -m installer --destdir="$pkgdir" dist/*.whl
-  install -Dm644 po/pt_BR.mo "$pkgdir/usr/share/locale/pt_BR/LC_MESSAGES/python-simpleline.mo"
+  local language
+  for language in pt_BR es; do
+    install -Dm644 "po/$language.mo" "$pkgdir/usr/share/locale/$language/LC_MESSAGES/python-simpleline.mo"
+  done
 }

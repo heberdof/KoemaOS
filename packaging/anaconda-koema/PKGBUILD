@@ -15,10 +15,11 @@ pkgname=anaconda-koema
 _commit=9be834bf2500afddedee3f8f4b3496a474241c32
 _tag=anaconda-45.30
 pkgver=45.30
-pkgrel=37
+pkgrel=39
 # The Portuguese (Brazil) and Spanish catalogs of the installer: Fedora's, from the anaconda-l10n repository
 # at the commit anaconda-45.30 pins in po/l10n-config.mk (the release tarball has no .po files),
-# plus koema-pt_BR.po and koema-es.po for the strings our patches added. A language is offered by the
+# plus koema-pt_BR.po and koema-es.po for the strings our patches added, and es-tu.po for
+# those Fedora's Spanish says with "usted". A language is offered by the
 # installer (the text one and the Web UI's list) only if its anaconda.mo is installed
 # (pyanaconda.localization.get_available_translations): that is why only these two are offered, besides English.
 _l10n=9f66219fffcb19b4ef1cec3d5973a4d8318ba4cd
@@ -96,6 +97,7 @@ source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$_tag.tar.gz"
         0050-sim-sem-acento-na-confirmacao-do-tui.patch
         0051-nao-espera-o-relogio-do-hardware-no-live.patch
         koema-es.po
+        es-tu.po
         "anaconda-l10n-es-$_l10n.po::https://raw.githubusercontent.com/rhinstaller/anaconda-l10n/$_l10n/f45/es.po")
 sha256sums=('5f2ab78c295e7512ead12de2fafe4c3af085f1f46588fac3875f9b793660c9cb'
             'c4315b2ad6029351a983e2ec0ed5d3ee43db6de73fb0b492cdddf94afd81853e'
@@ -155,7 +157,8 @@ sha256sums=('5f2ab78c295e7512ead12de2fafe4c3af085f1f46588fac3875f9b793660c9cb'
             'bd2f76ce61093215bf2325d99b2aaec3de77285e798eb4b65b7260a7e23f5ba2'
             'ab178c6f13e557ff727123e6c5d52cd1965409d584dab5ba1c3e1a91ba0d1c2f'
             '91e0a2a6743806d2944b25db3711cf212a3a07a2c93b8fc9694b7cc83f2e658a'
-            '7463acef032640c34c585c312e58ae33808680b68eca17e6ea4bbd79e40f8f5c'
+            '6ba05b7506bf1b95950716279423295f6694d56c1c0010a1eb2ed9540768b1da'
+            'c2d045ca0cfd96778a889ac892cb0e30e467e8b5fa9dda49c15ae3da4ca467e9'
             '8d2714b37f89f7888e5c96c1c2d847bdff9c9a273f8aa3943da327e98d3c50fe')
 backup=(etc/anaconda/anaconda.conf)
 
@@ -184,7 +187,7 @@ build() {
   msgcat --use-first "$srcdir/koema-pt_BR.po" "$srcdir/anaconda-l10n-pt_BR-$_l10n.po" \
     | msgfmt -o "$srcdir/anaconda.mo" -
   # the es catalog the same way
-  msgcat --use-first "$srcdir/koema-es.po" "$srcdir/anaconda-l10n-es-$_l10n.po" \
+  msgcat --use-first "$srcdir/koema-es.po" "$srcdir/es-tu.po" "$srcdir/anaconda-l10n-es-$_l10n.po" \
     | msgfmt -o "$srcdir/anaconda-es.mo" -
 }
 

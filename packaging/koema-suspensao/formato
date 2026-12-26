@@ -1,0 +1,52 @@
+# The format of the state file, read by `decide` and `buscar` and by the project's own script. Sourced, never run.
+# One key=value per line, UTF-8. Whatever is not exactly this counts as doubt, and in doubt the update passes.
+# Every function takes the text, not the file: whoever reads the file reads it once, and a swap in the middle of the
+# reading cannot mix two states.
+
+# valor <key> <text>; by bytes: in another locale awk drops the piece of a cut letter, and nobody would see it was cut
+valor() { printf '%s\n' "$2" | LC_ALL=C awk -v k="$1=" 'index($0, k) == 1 { print substr($0, length(k) + 1) }'; }
+
+# instante <key> <text>: a date of the text, in seconds
+instante() {
+    d=$(valor "$1" "$2")
+    printf '%s\n' "$d" | grep -Exq '[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z' || return 1
+    date -u -d "$d" +%s 2> /dev/null
+}
+
+# motivo_bom <text>: 1 to 300 letters, on one line, and nothing that can play with a terminal or a window
+motivo_bom() {
+    case "$1" in *[![:space:]]*) ;; *) return 1 ;; esac
+    printf %s "$1" | iconv -f UTF-8 -t UTF-8 > /dev/null 2>&1 || return 1
+    # one code point per line; refused: the controls, the line and paragraph separators, the ones that turn the direction
+    pontos=$(printf %s "$1" | iconv -f UTF-8 -t UCS-4BE | od -An -v -tx4 --endian=big -w4)
+    [ "$(printf '%s\n' "$pontos" | wc -l)" -le 300 ] || return 1
+    ! printf '%s\n' "$pontos" | grep -Eq '000000[0189].|0000007f|0000202[89a-e]|0000206[6-9]|0000200[ef]|0000061c'
+}
+
+# valido <text>
+valido() {
+    [ "$(printf %s "$1" | LC_ALL=C tr -cd '\001-\011\013-\037\177' | wc -c)" = 0 ] || return 1
+    [ "$(valor formato "$1")" = 1 ] || return 1
+    case "$(valor estado "$1")" in
+        liberado) chaves='assinado estado formato ' ;;
+        suspenso) chaves='assinado estado formato motivo.en motivo.es motivo.pt-br vale-ate ' ;;
+        *) return 1 ;;
+    esac
+    # exactly these keys, each once
+    [ "$(printf '%s\n' "$1" | LC_ALL=C sed 's/=.*//' | LC_ALL=C sort | tr '\n' ' ')" = "$chaves" ] || return 1
+    assinado=$(instante assinado "$1") || return 1
+    [ "$(valor estado "$1")" = suspenso ] || return 0
+    vale=$(instante vale-ate "$1") || return 1
+    # never more than seven days after the signing
+    [ "$vale" -gt "$assinado" ] && [ "$vale" -le $((assinado + 604800)) ] || return 1
+    for l in pt-br en es; do motivo_bom "$(valor "motivo.$l" "$1")" || return 1; done
+}
+
+# do_futuro <text>: signed more than a day after now; one of the two clocks is wrong
+do_futuro() { [ "$(instante assinado "$1")" -gt $(($(date +%s) + 86400)) ]; }
+
+# em_vigor <text>: the updates are suspended now
+em_vigor() {
+    valido "$1" && [ "$(valor estado "$1")" = suspenso ] && ! do_futuro "$1" \
+        && [ "$(date +%s)" -lt "$(instante vale-ate "$1")" ]
+}

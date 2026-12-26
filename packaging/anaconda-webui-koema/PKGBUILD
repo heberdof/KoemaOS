@@ -27,7 +27,7 @@
 pkgname=anaconda-webui-koema
 _webui=90
 pkgver=$_webui
-pkgrel=12
+pkgrel=14
 pkgdesc='KoemaOS graphical installer: Anaconda Web UI 90 on Cockpit (local only), shown in Firefox'
 arch=(any)
 url='https://github.com/rhinstaller/anaconda-webui'
@@ -90,7 +90,7 @@ sha256sums=('35f5212124e460bb50e52b2c1128a148b93973ab75f89461a01199155287c627'
             '6a6aab8240832e635e493660e0498fb543ccd00bb193d79666c9220c690b7f29'
             'c79a2694a3503ec2319c71fe32cfdee01cda7f5101d9015698e205c0bacd188f'
             '22dd5cd647c0e4b7de5443a8bea0eaa8a640e7b7e14625cef27c5c2d08a36e43'
-            'e141cf3ed7ec81768f50d4031a30dc6efcca7902f275b963356cf30e55b18f34'
+            '943257e138fcc5f7267a0009b0ea7168b0efdd640313df2ef9ab0791be0194cb'
             'd91199166600c65cf7299e8e05ce9d267f9482d87cfcb02891c5831cf4de4be6'
             '26f9969c0ed13c3317695dfa160e0913c5664f9032ce9b925ed74d07c41fbeb3'
             '1b8b682b4341fbdb58602329d105e048249e0056d33a65ec2f670c8ea85d9b94'
@@ -105,7 +105,7 @@ sha256sums=('35f5212124e460bb50e52b2c1128a148b93973ab75f89461a01199155287c627'
             'c6bcb32af39f818d86031eff6e84bcab8c4f6248a7d8d8f3a34619f98c158dbf'
             'a34df39be740fb0e332e3b26535a349a57ddb8a3a1cb08ddd5801c958514aafe'
             '8a349d62a2a7f6d89f7bb88fd516674bed1b8de2b9a352fcba778a11218f3c46'
-            '7826db5bddb6a167223376d06781b836d0ff1b0a01148cd45b4e0017bd23de92'
+            '388e571653babc54b0a4b4493925a8e3233f11034629a5697bac0cb975c8fc55'
             '8d25f76e270ddfb8ed95a857f31e58ab1455dcb3c5d66ddfa0e7bc9a6ae93246'
             'd0faf4a205a1b9b1c88773bb5cd8d83be2026cbb883e81299186d852eff5c5a5'
             'b4862ef26fda93f1e33c969b408d9bfda87bc8c5740b9055e2e5002e52cd42b7'

@@ -2,12 +2,12 @@
 # Builds Onda, the music and video player, from its own release (https://github.com/heberdof/Onda): a
 # repository of its own, not KoemaDE's; scripts/build-package.sh koema-onda runs it in an Arch container.
 pkgname=koema-onda
-pkgver=0.1.3
+pkgver=0.2.0
 pkgrel=1
 pkgdesc='Onda, the music and video player of KoemaOS'
 arch=(x86_64)
 url='https://github.com/heberdof/Onda'
-license=(GPL-3.0-or-later)
+license=(GPL-3.0-or-later MPL-2.0)
 # Runtime libraries as `ldd` shows them for the release binary, and the GStreamer plugins it makes
 # by name (playbin, decodebin, glsinkbin, autoaudiosink) and the demuxers and decoders of the formats in
 # its desktop file, which namcap cannot see; hicolor-icon-theme: where its icons go
@@ -26,8 +26,9 @@ depends=(
   hicolor-icon-theme
   libgcc
   pango
+  sqlite
 )
-makedepends=(cargo gettext)
+makedepends=(cargo gettext python)
 optdepends=(
   'gst-libav: AAC, WMA and most video formats'
   'gst-plugins-bad: more formats and the hardware video decoders'
@@ -36,7 +37,7 @@ optdepends=(
 # Rust's release build has no debug info to split out. !lto: makepkg's -flto=auto and Rust's linker.
 options=(!debug !lto)
 source=("Onda-$pkgver.tar.gz::https://github.com/heberdof/Onda/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('f6e5d2eaa0eb356cec00e4ecfa4e99be2af296a3b4ddefcfb73fa28a2561b021')
+sha256sums=('af614855f7f211a920c0f404454d36a955fe2ed0bec966972e4d452e13b775f0')
 
 prepare() {
   cd "Onda-$pkgver"
@@ -81,4 +82,6 @@ package() {
     install -Dm644 "$mo" "$pkgdir/usr/share/locale/${mo#target/locale/}"
   done
   install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  # of the libraries built into it, with where the source of the ones under the MPL is
+  RUSTUP_TOOLCHAIN=stable CARGO_NET_OFFLINE=true python3 scripts/licencas.py "$pkgdir/usr/share/licenses/$pkgname/crates"
 }

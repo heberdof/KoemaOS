@@ -1,15 +1,15 @@
 # Maintainer: Koema Project
 # The applications of the installed KoemaOS: terminal, files, browser, text
-# editor, image viewer, archive manager, music and video player, and what they need to work in the Koema session. A
+# editor, image viewer, PDF reader, photo editor, archive manager, music and video player, and what they need to work in the Koema session. A
 # package apart from koemaos, which depends on it, so the list lives in one place and the desktop
 # metapackage stays about services. No source, no compile. scripts/build-package.sh
 # koemaos-aplicativos builds it and checks it in an Arch container.
 pkgname=koemaos-aplicativos
 pkgver=0.1.0
-pkgrel=11
-pkgdesc='KoemaOS: the applications of the installed system (foot, Nautilus, Firefox, Text Editor, Loupe, File Roller, Onda)'
+pkgrel=14
+pkgdesc='KoemaOS: the applications of the installed system (foot, Nautilus, Firefox, Text Editor, Loupe, Papers, File Roller, Onda, Revela)'
 arch=(any)
-url='https://github.com/koemaos/KoemaOS'
+url='https://github.com/heberdof/KoemaOS'
 license=(GPL-3.0-or-later)
 # Why each one is here: aplicativos.md (installed in /usr/share/doc/koemaos-aplicativos).
 depends=(
@@ -17,9 +17,13 @@ depends=(
   nautilus
   gnome-text-editor
   loupe
+  # the PDF reader; it brings the PDF thumbnailer the file manager uses
+  papers
   file-roller
   # Onda, built from its source by packaging/koema-onda (never its AppImage, which is for other distributions)
   koema-onda
+  # Revela, the photo editor, built from its source by packaging/koema-revela
+  koema-revela
   firefox
   firefox-i18n-pt-br
   firefox-i18n-es-mx
@@ -37,10 +41,10 @@ source=(
   koemaos-hide-launchers.sh
 )
 sha256sums=(
-  2a264bfe4c430ada64c33581c6594e00d6132447d4650b1aaa341acd317a47bd
-  8439b1d65defc57a93a9de0fe7297710d34400bed0254784057f74ee442e3a16
+  f1da130b3973e6d1a31f0d5810ab33f94dfe8e7280318ce2e92322d18f3a42ef
+  6965a7a88c0b51bae2ae6824f7ef576d7b75f55c7f54d4d4d35718668cd14412
   81006bcd17907889dfd0d75c0242617b7633600f444fa526124bdb06d5b40eb6
-  1114b1f5ea79b7db206e4b3c98a9cdae0c37d5f1ed1c5b23457f4e6cc6bab19a
+  88845f14c58a2186905cffc6c8665bda18cc07608d995241a42a717f930a8d3e
 )
 
 package() {

@@ -1,10 +1,10 @@
 # Contribuindo com o KoemaOS
 
-Este repositório é a distribuição: pacotes, imagem, instalador e scripts de montagem. O ambiente gráfico fica em [koemaos/KoemaDE](https://github.com/koemaos/KoemaDE).
+Este repositório é a distribuição: pacotes, imagem, instalador e scripts de montagem. O ambiente gráfico fica em [koemaos/KoemaDE](https://github.com/heberdof/KoemaDE).
 
 ## Problemas e ideias
 
-Abra uma issue em <https://github.com/koemaos/KoemaOS/issues>. Para o instalador, diga se foi em UEFI ou BIOS, o disco (e se havia outro sistema nele) e o que a tela dizia. Problema da sessão gráfica (janelas, barra, Painel) vai para o KoemaDE.
+Abra uma issue em <https://github.com/heberdof/KoemaOS/issues>. Para o instalador, diga se foi em UEFI ou BIOS, o disco (e se havia outro sistema nele) e o que a tela dizia. Problema da sessão gráfica (janelas, barra, Painel) vai para o KoemaDE.
 
 ## Antes de enviar uma mudança
 

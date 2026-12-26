@@ -132,7 +132,7 @@
 +
 +#: src/koema/koema-componentes.jsx
 +msgid "If your computer asks for a driver of its own, like NVIDIA's or the Broadcom Wi-Fi, KoemaOS helps you install it."
-+msgstr "Si tu computadora pide un controlador propio, como el de NVIDIA o el del Wi-Fi de Broadcom, KoemaOS te ayuda a instalarlo."
++msgstr "Si tu equipo pide un controlador propio, como el de NVIDIA o el del Wi-Fi de Broadcom, KoemaOS te ayuda a instalarlo."
 +
 +#: src/koema/koema-componentes.jsx
 +msgid "Light or dark, your way"
@@ -148,7 +148,7 @@
 +
 +#: src/koema/koema-componentes.jsx
 +msgid "When it finishes, restart the computer and remove the USB stick."
-+msgstr "Al terminar, reinicia la computadora y retira la memoria USB."
++msgstr "Al terminar, reinicia el equipo y retira la memoria USB."
 +
  #~ msgid "Storage editor is available only in the `Installation method` step."
  #~ msgstr ""

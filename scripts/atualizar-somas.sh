@@ -1,7 +1,7 @@
 #!/bin/sh
 # Usage: scripts/atualizar-somas.sh <version of the KoemaDE release, e.g. 0.1.0>
 # Points the seven packages that build KoemaDE's code at its release tarball (the tag v<version> of
-# github.com/koemaos/KoemaDE): sets pkgver, goes back to pkgrel=1 and fills the checksum of the
+# github.com/heberdof/KoemaDE): sets pkgver, goes back to pkgrel=1 and fills the checksum of the
 # downloaded tarball (updpkgsums, from pacman-contrib). The tag must exist.
 set -eu
 

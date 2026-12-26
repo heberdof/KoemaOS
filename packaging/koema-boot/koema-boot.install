@@ -1,10 +1,20 @@
 # plymouth ships its own plymouthd.conf (Theme=bgrt) and pacman keeps it: the theme is set here, which edits it
 # in place, and it is the one of the language of the system (koema, koema-en or koema-es). Setting the theme does not
 # rebuild the boot image. The installer runs the same command when it knows the language (koema-boot grub-tema).
+# as root: the tools by their names below, and the names inside those tools, are the system's
+PATH=/usr/bin; export PATH
+
 post_install() {
-    command -v koema-boot >/dev/null 2>&1 && koema-boot plymouth-tema || true
+    /usr/bin/koema-boot plymouth-tema || true
 }
-post_upgrade() { post_install; }
+# an upgrade gives the menu the machine already has its names again (only titles change, or nothing does). Only
+# a menu of ours, whose first entry is this system: not another system's, nor anything with no /boot mounted
+post_upgrade() {
+    post_install
+    if grep -m1 '^menuentry ' /boot/grub/grub.cfg 2>/dev/null | grep -q "^menuentry 'KoemaOS"; then
+        /usr/bin/koema-boot grub-cfg || true
+    fi
+}
 post_remove() {
     command -v plymouth-set-default-theme >/dev/null 2>&1 && plymouth-set-default-theme --reset || true
 }

@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Problema com janelas, barra, Menu Iniciar, Painel, login ou bloqueio de tela
-    url: https://github.com/koemaos/KoemaDE/issues/new/choose
+    url: https://github.com/heberdof/KoemaDE/issues/new/choose
     about: O ambiente gráfico fica no repositório KoemaDE.
   - name: Site do KoemaOS
     url: https://koemaos.com.br

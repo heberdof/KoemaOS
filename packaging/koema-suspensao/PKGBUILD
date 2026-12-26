@@ -1,0 +1,72 @@
+# Maintainer: Koema Project
+# The suspension of the system updates: a pacman hook that holds an update back while the project says, in a signed file,
+# that updating would break the computer. In any doubt the update goes on. No source, no compile.
+pkgname=koema-suspensao
+pkgver=1.0.0
+pkgrel=2
+pkgdesc='KoemaOS: holds the system updates back while the project has them suspended'
+arch=(any)
+url='https://github.com/heberdof/KoemaOS'
+license=(GPL-3.0-or-later)
+# curl fetches, gnupg has gpgv, glibc has iconv, koemaos-keyring brings the project's keys (and pacman's folder of them),
+# polkit has pkexec and reads the action, systemd has the timers
+depends=(
+  bash
+  coreutils
+  curl
+  diffutils
+  gawk
+  glibc
+  gnupg
+  grep
+  koemaos-keyring
+  polkit
+  sed
+  systemd
+)
+source=(
+  00-koema-suspensao.hook
+  buscar
+  decide
+  formato
+  hora
+  koema-suspensao-buscar.service
+  koema-suspensao-buscar.timer
+  koema-suspensao-hora.service
+  koema-suspensao-hora.timer
+  org.koema.suspensao.policy
+  pedir
+)
+sha256sums=(
+  6e1ba2e8f7d7c79dd3cd85a169936f72fdc05c537278f71ac9c1b418c3845e5f
+  6389ed2e64cc239d15a2d201e2ebb3817e71d0da00ceec7060a2686e8406e687
+  13ad06037dad91d190be695b06fdbf47b5bb1ed97a7cee7def1f7e68fb5de0ec
+  22b9c593be5fbea37bb5f96131b7a8e05085af4d576d4b8677f43b7069d11b96
+  04e1858f6ed6a1f18b7666b1533a00a4696adb1edb35abda6a79b9b519a2f022
+  15ecdfbc5d91153c6a7162340b5328dda16e5f017720abfd594b1c9e14d9643a
+  a3366c871a08b317a8bc4c1da41ffbc810a58dfc3afdbe50cb3c90ccca2891a9
+  0cd56d9c931d1b81bbcbf850cf16197fad98f2e4da2960626670e287b468ae08
+  39838d5445bc4953151dd543413761c080d366d875d39caed3ada623bfc0ff7d
+  570ca4fdfeab2c82874e35e6093b1c6d781600329c7d055fd74dd6ce7406aeae
+  ca6e60492ad7d33daf42b2f77966c6aecc64b4d4d0d02902756db45d99948dc4
+)
+
+install=koema-suspensao.install
+
+package() {
+  install -Dm644 00-koema-suspensao.hook -t "$pkgdir/usr/share/libalpm/hooks"
+  install -Dm755 decide "$pkgdir/usr/lib/koema-suspensao/decide"
+  install -Dm755 buscar "$pkgdir/usr/lib/koema-suspensao/buscar"
+  install -Dm644 formato "$pkgdir/usr/lib/koema-suspensao/formato"
+  install -Dm755 hora "$pkgdir/usr/lib/koema-suspensao/hora"
+  install -Dm755 pedir "$pkgdir/usr/lib/koema-suspensao/pedir"
+  install -Dm644 org.koema.suspensao.policy -t "$pkgdir/usr/share/polkit-1/actions"
+  install -Dm644 koema-suspensao-buscar.service koema-suspensao-buscar.timer \
+    koema-suspensao-hora.service koema-suspensao-hora.timer \
+    -t "$pkgdir/usr/lib/systemd/system"
+  # enabled as they are installed: a preset would not reach a computer that is already installed
+  install -d "$pkgdir/usr/lib/systemd/system/timers.target.wants"
+  ln -s ../koema-suspensao-buscar.timer ../koema-suspensao-hora.timer "$pkgdir/usr/lib/systemd/system/timers.target.wants"
+  # the service makes it too, but in a chroot `buscar` runs without the service
+  install -d "$pkgdir/var/lib/koema-suspensao"
+}

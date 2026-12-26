@@ -1,14 +1,14 @@
 # Maintainer: Koema Project
-# Builds koema-lock from the KoemaDE release v0.3.1 (https://github.com/koemaos/KoemaDE); scripts/atualizar-somas.sh fills
+# Builds koema-lock from the KoemaDE release v0.6.0 (https://github.com/heberdof/KoemaDE); scripts/atualizar-somas.sh fills
 # the checksum once the tag exists; scripts/build-package.sh koema-lock runs it in an Arch container.
 # Its own package, like koema-login: the binary links GTK4 and gtk4-layer-shell, which koema-comp does not
 # (koema-comp only finds it beside itself or in PATH), and the PAM service file travels with it.
 pkgname=koema-lock
-pkgver=0.3.1
+pkgver=0.6.0
 pkgrel=1
 pkgdesc="The KoemaOS lock screen: an ext-session-lock client in GTK4 that asks PAM for the password of the user"
 arch=(x86_64)
-url='https://github.com/koemaos/KoemaOS'
+url='https://github.com/heberdof/KoemaOS'
 license=(GPL-3.0-or-later)
 # Runtime libraries as `ldd` shows them for the release binary, plus pam (libpam, called by hand) and
 # gtk4-layer-shell (linked in first, see the build-package.sh order check). The texts are the
@@ -28,7 +28,7 @@ depends=(
   wayland
 )
 # the Shell's library crate builds against these (not all end up linked)
-makedepends=(cargo gettext git libpulse libsoup3 polkit)
+makedepends=(cargo gcr-4 gettext git libpulse libsoup3 polkit)
 # Rust's release build has no debug info to split out: no koema-lock-debug package.
 options=(!debug)
 optdepends=(
@@ -37,8 +37,8 @@ optdepends=(
 )
 # the PAM file goes in /usr/lib/pam.d (Arch's pam reads it after /etc/pam.d, so an administrator's
 # /etc/pam.d/koema-lock wins); koema-comp and koema-lock accept either place
-source=("koema-$pkgver.tar.gz::https://github.com/koemaos/KoemaDE/archive/refs/tags/v$pkgver.tar.gz" koema-lock.pam)
-sha256sums=('72cdfa56df06ec31ed8e05baae72b4e54457b31b70d86d57930b91c726ad022a'
+source=("koema-$pkgver.tar.gz::https://github.com/heberdof/KoemaDE/archive/refs/tags/v$pkgver.tar.gz" koema-lock.pam)
+sha256sums=('11d730e93e43313837ca6520ed7187157cb888e5ddd342c95833d71a9af1d903'
             '192d8e60a53d7cfa0d3355642eb78c0d7e1e0a2b0af0bb2548ebe93a9a404ebf')
 
 prepare() {
@@ -56,6 +56,13 @@ build() {
   cargo build --release --locked --frozen -p koema-lock
   # the catalogues (English, Spanish) of every program, from po/*.po (GNU gettext, in makedepends)
   scripts/po.sh mo target/locale
+}
+
+# The tests point the programs at files, servers and programs of their own through variables that exist only
+# with the crates' `test-server` feature: none may be in what ships.
+check() {
+  cd koema
+  scripts/conferir-nomes.sh target/release/koema-lock
 }
 
 package() {

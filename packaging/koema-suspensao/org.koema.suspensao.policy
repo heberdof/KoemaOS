@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1.0/policyconfig.dtd">
+<!-- Whoever sits at the computer may ask for the state of the system updates, without a password: the Painel asks
+     before it updates. The program takes nothing from who asks. Never a rule for systemd's manage-units in its place:
+     polkit is not told the mode of the request, and one mode cancels every waiting job, another holds a shutdown. -->
+<policyconfig>
+  <vendor>Koema Project</vendor>
+  <vendor_url>https://github.com/heberdof/KoemaOS</vendor_url>
+  <action id="org.koema.suspensao.buscar">
+    <description>Look for the state of the system updates</description>
+    <description xml:lang="pt_BR">Buscar o estado das atualizações do sistema</description>
+    <description xml:lang="es">Buscar el estado de las actualizaciones del sistema</description>
+    <message>Only the person using the computer can look for the state of the system updates</message>
+    <message xml:lang="pt_BR">Só quem está usando o computador pode buscar o estado das atualizações do sistema</message>
+    <message xml:lang="es">Solo quien está usando el equipo puede buscar el estado de las actualizaciones del sistema</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/koema-suspensao/pedir</annotate>
+  </action>
+</policyconfig>

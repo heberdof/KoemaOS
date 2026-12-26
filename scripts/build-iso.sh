@@ -38,6 +38,8 @@ for arg in "$@"; do
         *) echo "usage: scripts/build-iso.sh [--serial] [--release]" >&2; exit 2 ;;
     esac
 done
+# a kernel updated without a reboot leaves no modules of the running one: no loop device, and mkarchiso fails late
+[ -d "/lib/modules/$(uname -r)" ] || { echo "build-iso: the running kernel ($(uname -r)) has no modules on disk, so there is no loop device: reboot first" >&2; exit 1; }
 repo_root=$(cd "$(dirname "$0")/.." && pwd)
 cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/koema/iso"
 mkdir -p "$cache_dir/out" "$cache_dir/pacman" "$cache_dir/work"

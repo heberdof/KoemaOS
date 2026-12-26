@@ -24,6 +24,32 @@ image/avif=org.gnome.Loupe.desktop
 image/heif=org.gnome.Loupe.desktop
 image/jxl=org.gnome.Loupe.desktop
 
+# camera RAW files in Revela, KoemaOS's photo editor: every RAW type its desktop file declares
+image/x-adobe-dng=org.koema.Revela.desktop
+image/x-canon-cr2=org.koema.Revela.desktop
+image/x-canon-cr3=org.koema.Revela.desktop
+image/x-canon-crw=org.koema.Revela.desktop
+image/x-epson-erf=org.koema.Revela.desktop
+image/x-fuji-raf=org.koema.Revela.desktop
+image/x-hasselblad-3fr=org.koema.Revela.desktop
+image/x-hasselblad-fff=org.koema.Revela.desktop
+image/x-kodak-dcr=org.koema.Revela.desktop
+image/x-kodak-kdc=org.koema.Revela.desktop
+image/x-leaf-mos=org.koema.Revela.desktop
+image/x-mamiya-mef=org.koema.Revela.desktop
+image/x-minolta-mrw=org.koema.Revela.desktop
+image/x-nikon-nef=org.koema.Revela.desktop
+image/x-nikon-nrw=org.koema.Revela.desktop
+image/x-olympus-orf=org.koema.Revela.desktop
+image/x-panasonic-rw2=org.koema.Revela.desktop
+image/x-pentax-pef=org.koema.Revela.desktop
+image/x-phaseone-iiq=org.koema.Revela.desktop
+image/x-samsung-srw=org.koema.Revela.desktop
+image/x-sigma-x3f=org.koema.Revela.desktop
+image/x-sony-arw=org.koema.Revela.desktop
+image/x-sony-sr2=org.koema.Revela.desktop
+image/x-sony-srf=org.koema.Revela.desktop
+
 application/zip=org.gnome.FileRoller.desktop
 application/gzip=org.gnome.FileRoller.desktop
 application/x-tar=org.gnome.FileRoller.desktop
@@ -40,7 +66,9 @@ x-scheme-handler/http=firefox.desktop
 x-scheme-handler/https=firefox.desktop
 text/html=firefox.desktop
 application/xhtml+xml=firefox.desktop
-application/pdf=firefox.desktop
+
+# PDF in Papers, the document viewer (Firefox still shows inside itself the PDFs of the pages it opens)
+application/pdf=org.gnome.Papers.desktop
 
 # music and video in Onda, KoemaOS's player: every type its desktop file declares
 audio/flac=org.koema.Onda.desktop

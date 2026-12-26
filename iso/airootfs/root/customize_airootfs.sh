@@ -20,7 +20,7 @@ passwd -d liveuser
 cat >> /etc/greetd/koemaos.toml <<'TOML'
 
 [initial_session]
-command = "koema-comp --real-session"
+command = "/usr/bin/koema-comp --real-session"
 user = "liveuser"
 TOML
 

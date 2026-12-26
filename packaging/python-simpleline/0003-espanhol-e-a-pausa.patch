@@ -1,0 +1,81 @@
+From the Koema project: the phrases of the library in Spanish (the tu form), "sí" and "no", and the pause of
+a text longer than the screen, which no catalogue of the library has, in Portuguese and Spanish.
+
+--- a/po/es.po
++++ b/po/es.po
+@@ -25,3 +25,3 @@
+ msgid "ENTER"
+-msgstr "INTRO"
++msgstr "ENTER"
+ 
+@@ -29,3 +29,3 @@
+ msgid "Enter your passphrase"
+-msgstr "Introduzca su contraseña"
++msgstr "Introduce tu contraseña"
+ 
+@@ -50,3 +50,3 @@
+ msgid "Please make a selection from the above"
+-msgstr "Seleccione una opción de las anteriores"
++msgstr "Elige una de las opciones anteriores"
+ 
+@@ -55,3 +55,3 @@
+ msgid "Please respond '%(yes)s' or '%(no)s'"
+-msgstr "Responda «%(yes)s» o «%(no)s»"
++msgstr "Responde «%(yes)s» o «%(no)s»"
+ 
+@@ -60,3 +60,3 @@
+ msgid "Press %s to exit"
+-msgstr "Pulse %s para salir"
++msgstr "Pulsa %s para salir"
+ 
+@@ -65,3 +65,3 @@
+ msgid "Press %s to return"
+-msgstr "Pulse %s para volver"
++msgstr "Pulsa %s para volver"
+ 
+@@ -94 +94,18 @@
+ msgstr "para actualizar"
++
++#. Koema: the answers of the yes/no question (the code also takes "yes" and "si")
++msgctxt "TUI|Spoke Navigation"
++msgid "yes"
++msgstr "sí"
++
++msgctxt "TUI|Spoke Navigation"
++msgid "no"
++msgstr "no"
++
++#. Koema: the pause of a text longer than the screen
++msgid ""
++"\n"
++"Press %s to continue"
++msgstr ""
++"\n"
++"Pulsa %s para continuar"
+--- a/po/pt_BR.po
++++ b/po/pt_BR.po
+@@ -105 +105,9 @@
+ msgstr "não"
++
++#. Koema: the pause of a text longer than the screen
++msgid ""
++"\n"
++"Press %s to continue"
++msgstr ""
++"\n"
++"Pressione %s para continuar"
+--- a/simpleline/render/adv_widgets.py
++++ b/simpleline/render/adv_widgets.py
+@@ -139,4 +139,4 @@
+     def input(self, args, key):
+-        # Koema: the translated word or the English one, in any case; "nao" for "não" (a keyboard
+-        # without the accent)
++        # Koema: the translated word or the English one, in any case; "nao" for "não" and
++        # "si" for "sí" (a keyboard without the accent)
+         answer = (key or "").strip().lower()
+@@ -144,3 +144,4 @@
+         # TRANSLATORS: 'yes' as positive reply
+-        if answer in (C_('TUI|Spoke Navigation', 'yes').lower(), "yes"):
++        yes = C_('TUI|Spoke Navigation', 'yes').lower()
++        if answer in (yes, yes.replace("í", "i"), "yes"):
+             self._response = True

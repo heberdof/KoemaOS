@@ -1,3 +1,6 @@
+# as root: the tools by their names below, and the names inside those tools, are the system's
+PATH=/usr/bin; export PATH
+
 # KoemaOS: senha fraca recusada no sistema inteiro. O /etc/pam.d/system-auth
 # é do pambase (um arquivo de configuração dele), sem lugar para incluir outro: o koemaos o edita
 # aqui, só se ainda não estiver editado, e desfaz na remoção. Numa atualização do pambase, o

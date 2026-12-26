@@ -8,8 +8,10 @@
 # The image goes first and the two small files last, so whoever sees a checksum can fetch its image.
 # Afterwards the public address is read back: the size of the image, the bytes of the two files.
 # The settings file and the key handling are those of publicar-repo.sh (see its header).
-# shortcut: no repeatable test (the repository's one, scripts/testes/publicar-repo.sh, covers the
-# same requests); write one if this grows past a plain upload.
+# The repository goes out before the image made from it: an image with a package of ours newer than the
+# public repository is refused. Otherwise the next update rehearsal, which starts from the published
+# image, would have little or nothing of ours left to try.
+# Needs bsdtar, vercmp (pacman). The test: scripts/testes/publicar-iso.sh.
 set -eu
 
 die() { echo "$*" >&2; exit 2; }
@@ -42,6 +44,16 @@ s3 "$endpoint/$bucket?list-type=2&prefix=iso/" > "$tmp/list.xml" || { cat "$tmp/
 for f in "$name" "$name.sha256" "$name.sig"; do
     ! grep -qF "<Key>iso/$f</Key>" "$tmp/list.xml" || die "REFUSED: iso/$f is already in the bucket. A published image never changes under its name"
 done
+curl -sS --fail "$publico/x86_64/koemaos.db" > "$tmp/koemaos.db" || die "could not read $publico/x86_64/koemaos.db: the image is compared with the public repository"
+bsdtar -tf "$tmp/koemaos.db" | sed -n 's|^\(\./\)\{0,1\}\(.*\)-\([^-]*-[^-/]*\)/.*|\2 \3|p' | sort -u > "$tmp/no-ar"
+bsdtar -xOf "$iso" arch/pkglist.x86_64.txt > "$tmp/na-imagem" 2>/dev/null && [ -s "$tmp/na-imagem" ] || die "$name does not say its packages (arch/pkglist.x86_64.txt)"
+novos=
+while read -r p v; do
+    a=$(sed -n "s/^$p //p" "$tmp/no-ar")
+    if [ -n "$a" ]; then [ "$(vercmp "$v" "$a")" -le 0 ] || novos="$novos, $p $v"
+    else case "$p" in koema*) novos="$novos, $p $v" ;; esac; fi
+done < "$tmp/na-imagem"
+[ -z "$novos" ] || die "Imagem recusada: ela traz pacotes nossos mais novos que os do repositório no ar (${novos#, }). Envie primeiro o repositório (scripts/publicar-repo.sh --enviar), depois a imagem."
 echo "bucket $bucket at $endpoint: to send under iso/: $name ($(stat -c %s "$iso") bytes), $name.sha256, $name.sig"
 if [ -z "$enviar" ]; then echo "nothing was sent (this was the rehearsal; --enviar sends)"; exit 0; fi
 
@@ -57,3 +69,4 @@ for f in "$name.sha256" "$name.sig"; do
     curl -sS --fail "$publico/iso/$f" | cmp -s - "$dir/$f" || die "$publico/iso/$f: not the bytes sent"
 done
 echo "published: $publico/iso/$name (with .sha256 and .sig), read back from the public address"
+echo "Falta trocar o conteúdo de scripts/imagem-publica.sha256 pelo de $name.sha256. A ordem é sempre esta: primeiro o repositório, depois a imagem, por último a soma. Com a soma trocada antes, o ensaio parte de um sistema que já tem os pacotes e não os testa."

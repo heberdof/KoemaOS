@@ -7,7 +7,8 @@
 # Nothing from the other system is run: its os-release is read as text. Prints nothing, and exits 0,
 # when there is nothing to list or the user turned os-prober off.
 # The part that writes the entries (`entries`) is separate from the part that mounts, so a test can
-# feed it a directory standing in for the top level.
+# feed it a directory standing in for the top level: it reads this file with os-prober turned off, and
+# then `main` does nothing.
 
 mnt=
 cleanup() { # whatever is mounted by now is unmounted, so grub-mkconfig leaves nothing behind
@@ -71,4 +72,4 @@ main() {
     return 0
 }
 
-[ -n "${KOEMA_OUTRO_LINUX_TESTE:-}" ] || main
+main

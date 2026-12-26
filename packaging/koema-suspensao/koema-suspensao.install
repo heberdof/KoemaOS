@@ -1,0 +1,23 @@
+# pacman runs this as root, from the root of the system it works on: the tools by their names below are the system's
+PATH=/usr/bin; export PATH
+
+# a systemd that is really running, and ours: a chroot may show the /run of the system outside
+_no_ar() { [ -d run/systemd/system ] && ! systemd-detect-virt --quiet --chroot; }
+# without this the timers would wait for the next boot. One that is running stays as it is. The reload comes first: a
+# service that systemd still remembers from a removal would keep its timer from starting, and an update would show a warning
+post_install() {
+    _no_ar || return 0
+    systemctl daemon-reload || true
+    systemctl start koema-suspensao-buscar.timer koema-suspensao-hora.timer || true
+}
+post_upgrade() { post_install; }
+# the timers would be left as failed, and a fetch still running would write the folder again; one stopped halfway ends as
+# failed, and systemd would remember it
+pre_remove() {
+    _no_ar || return 0
+    systemctl stop koema-suspensao-buscar.timer koema-suspensao-hora.timer \
+        koema-suspensao-hora.service koema-suspensao-buscar.service || true
+    systemctl reset-failed koema-suspensao-hora.service koema-suspensao-buscar.service || true
+}
+# with no hook to hold anything, a screen must not read there that the updates are suspended
+post_remove() { rm -rf var/lib/koema-suspensao; }

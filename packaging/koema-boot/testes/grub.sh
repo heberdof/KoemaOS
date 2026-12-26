@@ -136,9 +136,51 @@ Configurações do firmware"
 check "en titles" test "$(titulos "$work/en.cfg" | sed -n '3p;6p;11p')" = "KoemaOS: safe video
 Another KoemaOS (EFI/koemaos)
 Firmware settings"
+check "es video titles" test "$(titulos "$work/es.cfg" | sed -n '3p;4p')" = "KoemaOS: video seguro
+KoemaOS: video seguro (linux-lts)"
 check "es titles" test "$(titulos "$work/es.cfg" | sed -n '5p;6p;11p')" = "KoemaOS: prueba del controlador
 Otro KoemaOS (EFI/koemaos)
 Configuración del firmware"
+# a Spanish menu as the version before wrote it, "vídeo" with its accent: run again, it says "video"
+cat > "$work/velho.cfg" <<'CFG'
+menuentry 'KoemaOS' --class koemaos $menuentry_id_option 'gnulinux-linux-advanced-abc' {
+	true
+}
+menuentry 'KoemaOS: vídeo seguro' --class koemaos $menuentry_id_option 'koema-video-seguro-linux-advanced-abc' {
+	true
+}
+menuentry 'KoemaOS: vídeo seguro (linux-lts)' --class koemaos $menuentry_id_option 'koema-video-seguro-linux-lts-advanced-abc' {
+	true
+}
+menuentry 'Configuración del firmware' --class uefi-firmware --class efi $menuentry_id_option 'uefi-firmware' {
+	fwsetup
+}
+CFG
+sed 's/vídeo seguro/video seguro/' "$work/velho.cfg" > "$work/velho.esperado"
+check "an old Spanish menu is run again" "$aqui/koema-boot" grub-cfg --idioma es "$work/velho.cfg"
+check "an old Spanish menu comes out with video, and nothing else changes" cmp "$work/velho.cfg" "$work/velho.esperado"
+sed 's/video seguro/vídeo seguro/' "$work/velho.esperado" > "$work/velho-pt.cfg"; cp "$work/velho-pt.cfg" "$work/velho-pt.antes"
+"$aqui/koema-boot" grub-cfg --idioma pt "$work/velho-pt.cfg"
+check "the same menu in Portuguese keeps vídeo" sh -c "[ \"\$(grep -c 'vídeo seguro' '$work/velho-pt.cfg')\" = 2 ]"
+# an upgrade of the package is what runs it on the menu a machine already has
+printf '#!/bin/sh\necho "$*" >> "%s"\n' "$work/chamadas" > "$work/koema-boot-falso"; chmod +x "$work/koema-boot-falso"
+cp "$work/velho.esperado" "$work/nosso.cfg"
+sed "s|/usr/bin/koema-boot|$work/koema-boot-falso|; s|/boot/grub/grub.cfg|$work/nosso.cfg|" "$aqui/koema-boot.install" > "$work/install.sh"
+check "an upgrade gives the menu its names again" sh -c ". '$work/install.sh'; post_upgrade; grep -qx grub-cfg '$work/chamadas'"
+: > "$work/chamadas"
+# another system's menu, even one that lists a KoemaOS it found, is not ours to write
+printf "menuentry 'Outra Distro Linux' {\n}\nmenuentry 'KoemaOS (on /dev/sda2)' {\n}\n" > "$work/nosso.cfg"
+check "a menu of another system is left alone" sh -c ". '$work/install.sh'; post_upgrade; ! grep -q grub-cfg '$work/chamadas'"
+rm "$work/nosso.cfg"
+check "no menu (/boot not mounted): nothing is done, no error" sh -c ". '$work/install.sh'; post_upgrade && ! grep -q grub-cfg '$work/chamadas'"
+# the new menu reaches the disk before it takes the old one's place
+mkdir "$work/sync"; printf '#!/bin/sh\nexit 1\n' > "$work/sync/sync"; chmod +x "$work/sync/sync"
+sed "s|^PATH=/usr/bin;|PATH=$work/sync:/usr/bin;|" "$aqui/koema-boot" > "$work/koema-boot-sync"
+cp "$cfg" "$work/sync.cfg"
+check "a menu that does not reach the disk keeps the old one" sh -c "sh '$work/koema-boot-sync' grub-cfg --idioma pt '$work/sync.cfg' 2>/dev/null; cmp '$cfg' '$work/sync.cfg' && [ ! -e '$work/sync.cfg.koema-novo' ]"
+: > "$work/chamadas"
+check "a first install does not touch a menu" sh -c ". '$work/install.sh'; post_install; ! grep -q grub-cfg '$work/chamadas'"
+
 # the theme lines are inside a test that the theme is there (without it GRUB waits for a key)
 cat > "$work/tem.cfg" <<'CFG'
 set timeout=5
@@ -172,13 +214,23 @@ CFG
 check "the theme is guarded, from insmod gfxmenu to export theme, and nothing else moved" cmp "$work/tem.cfg" "$work/tem.esperado"
 check "the guarded cfg passes grub-script-check" sh -c "! command -v grub-script-check >/dev/null || grub-script-check '$work/tem.cfg'"
 check "a second run changes nothing" sh -c "cp '$work/tem.cfg' '$work/tem.2'; '$aqui/koema-boot' grub-cfg --idioma pt '$work/tem.cfg'; cmp '$work/tem.cfg' '$work/tem.2'"
+# nothing to change: the file a machine starts from is not written at all; a title to change: it is replaced
+cp "$work/tem.cfg" "$work/quieto.cfg"; touch -d '2001-01-01 00:00' "$work/quieto.cfg"; antes=$(stat -c '%i %y' "$work/quieto.cfg")
+check "a run with nothing to change says nothing and succeeds" sh -c "s=\$('$aqui/koema-boot' grub-cfg --idioma pt '$work/quieto.cfg' 2>&1) && [ -z \"\$s\" ]"
+check "a run with nothing to change leaves the inode and the time of the menu" test "$antes" = "$(stat -c '%i %y' "$work/quieto.cfg")"
+sed "s/^menuentry 'KoemaOS'/menuentry 'KoemaOS Linux, with Linux linux'/" "$work/tem.cfg" > "$work/muda.cfg"
+touch -d '2001-01-01 00:00' "$work/muda.cfg"; antes=$(stat -c '%i %y' "$work/muda.cfg")
+"$aqui/koema-boot" grub-cfg --idioma pt "$work/muda.cfg"
+check "a run that changes a title replaces the menu" sh -c "[ '$antes' != \"\$(stat -c '%i %y' '$work/muda.cfg')\" ] && cmp '$work/muda.cfg' '$work/tem.cfg'"
 # a menu the tool cannot read as it expects is left exactly as grub-mkconfig made it
 printf 'set default=0\nmenuentry "x" {\n  true\n}\n' > "$work/raro.cfg"; cp "$work/raro.cfg" "$work/raro.ant"
 check "an unusual cfg is untouched" sh -c "'$aqui/koema-boot' grub-cfg --idioma pt '$work/raro.cfg' && cmp '$work/raro.cfg' '$work/raro.ant'"
 # a grub-script-check that refuses leaves the old file
 mkdir "$work/falso"; printf '#!/bin/sh\nexit 1\n' > "$work/falso/grub-script-check"; chmod +x "$work/falso/grub-script-check"
 cp "$cfg" "$work/recusa.cfg"
-check "a refusing grub-script-check keeps the old menu" sh -c "PATH='$work/falso':\$PATH '$aqui/koema-boot' grub-cfg --idioma pt '$work/recusa.cfg' 2>/dev/null; cmp '$cfg' '$work/recusa.cfg'"
+check "a grub-script-check first in the PATH is not the one that runs" sh -c "PATH='$work/falso':\$PATH '$aqui/koema-boot' grub-cfg --idioma pt '$work/recusa.cfg' 2>/dev/null; ! cmp -s '$cfg' '$work/recusa.cfg'"
+cp "$cfg" "$work/recusa.cfg"; sed "s|^PATH=/usr/bin;|PATH=$work/falso:/usr/bin;|" "$aqui/koema-boot" > "$work/koema-boot-recusa"
+check "a refusing grub-script-check keeps the old menu" sh -c "sh '$work/koema-boot-recusa' grub-cfg --idioma pt '$work/recusa.cfg' 2>/dev/null; cmp '$cfg' '$work/recusa.cfg'"
 check "no leftover file beside grub.cfg" sh -c "[ \"\$(ls '$work' | grep -c koema-novo)\" = 0 ]"
 
 # ---- the copy to /boot/grub

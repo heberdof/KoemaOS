@@ -1,0 +1,8 @@
+[Unit]
+Description=Fetch the state of the KoemaOS system updates at boot and every six hours
+
+[Timer]
+OnBootSec=2min
+OnCalendar=00/6:30
+# not every computer at the same second
+RandomizedDelaySec=20min

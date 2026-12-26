@@ -2,13 +2,15 @@
 # dentro do Koema Comp em modo de login (sai quando a tela sai, sem atalhos nem Koema Shell).
 # O greetd lê este arquivo, e não o /etc/greetd/config.toml do pacote greetd, pelo
 # /usr/lib/systemd/system/greetd.service.d/koemaos.conf.
+# Caminhos inteiros: o greetd lê o /etc/profile e o ~/.profile antes, e um PATH mudado ali escolheria outro
+# koema-comp. Só essa porta fecha: quem escreve no ~/.profile ainda pode rodar outro programa ou exportar LD_PRELOAD.
 # O login automático do Painel grava aqui uma seção:
 #   [initial_session]
-#   command = "koema-comp --real-session"
+#   command = "/usr/bin/koema-comp --real-session"
 #   user = "<o usuário>"
 [terminal]
 vt = 1
 
 [default_session]
-command = "koema-comp --login -c koema-login"
+command = "/usr/bin/koema-comp --login -c /usr/bin/koema-login"
 user = "greeter"

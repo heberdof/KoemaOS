@@ -1,0 +1,52 @@
+[Unit]
+Description=Fetch the state of the KoemaOS system updates
+After=network-online.target
+# without this, a few updates (or a person asking) in ten seconds would have the next fetch refused
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/koema-suspensao/buscar
+# a oneshot has no limit of its own; the two requests of `buscar` end at 20 s each
+TimeoutStartSec=60
+StateDirectory=koema-suspensao
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+# with no capability it is still root, and could end any process of root's: it sees only its own
+PrivatePIDs=yes
+# and nothing of /proc but them: some of the rest opens for writing even here
+ProcSubset=pid
+# no AF_UNIX: by the sockets in /run, root is heard by systemd even from inside these walls, and could start a command
+# outside them. What it costs: a name that only the socket of systemd-resolved answers, with a resolv.conf that does not
+RestrictAddressFamilies=AF_INET AF_INET6 AF_NETLINK
+# in systemd 262.2 the two lines above on the kernel and the cgroups leave /run and /sys open for writing, and a
+# read-only /sys does not hold there: it is hidden. 263 has none of this
+ReadOnlyPaths=/run
+InaccessiblePaths=/sys -/dev/shm -/dev/mqueue
+# what root can read or open and the network must not get. The project's keys are elsewhere, in /usr/share/pacman/keyrings.
+# Still within reach: the rest of what root reads (/etc/sudoers, the secrets of VPN, Bluetooth and disks) and the TCP ports
+# of this computer. /run is not closed whole: resolv.conf may lead there, and the fetches would stop without a word.
+# Its folder is its own: between the look and the touch of `decide`, a link put there would still be followed
+InaccessiblePaths=-/etc/shadow -/etc/shadow- -/etc/gshadow -/etc/gshadow- -/etc/ssh -/etc/NetworkManager/system-connections -/etc/pacman.d/gnupg
+InaccessiblePaths=-/run/NetworkManager/system-connections -/run/cups/certs -/run/dmeventd-client -/run/dmeventd-server
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+# io_uring opens sockets without the call that RestrictAddressFamilies watches, and a socketpair can be aimed at one of
+# /run; root's keyring is none of its business
+SystemCallFilter=~@aio @keyring socketpair
+SystemCallErrorNumber=EPERM
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes

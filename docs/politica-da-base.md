@@ -56,7 +56,7 @@ mudanças. Decisão do mantenedor em 2026-12-05.
    o Arch (são os instáveis conhecidos). No contêiner, os testes que precisam de isolamento de
    verdade (os do leitor de AppImage, das montagens do AUR e do ajudante do Flatpak) aparecem como
    ignorados, com o motivo: o Docker não dá esse isolamento sem privilégios. Eles contam pela suíte
-   daqui. São 72 (o motivo de cada um começa com "needs user namespaces"); um número diferente
+   daqui. São 79 (o motivo de cada um começa com "needs user namespaces"); um número diferente
    pede ver por quê antes de aceitar a base.
 5. **Os pacotes e o repositório.** `scripts/build-package.sh` para `koema-comp`, `koema-shell`,
    `koema-painel` e `koemaos`, depois `scripts/build-repo.sh` (com a chave de verdade, quando

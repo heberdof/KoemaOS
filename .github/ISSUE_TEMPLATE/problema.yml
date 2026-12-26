@@ -8,7 +8,7 @@ body:
 
         **Não cole senhas, chaves (de Wi-Fi, SSH, GPG) nem dados pessoais.** Se um registro tiver algo assim, apague essa parte antes de colar.
 
-        Problema com janelas, barra, Menu Iniciar, Painel de Configurações, login ou bloqueio de tela é do ambiente gráfico: abra a issue no [KoemaDE](https://github.com/koemaos/KoemaDE/issues/new/choose).
+        Problema com janelas, barra, Menu Iniciar, Painel de Configurações, login ou bloqueio de tela é do ambiente gráfico: abra a issue no [KoemaDE](https://github.com/heberdof/KoemaDE/issues/new/choose).
   - type: input
     id: versao
     attributes:

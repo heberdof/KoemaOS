@@ -91,7 +91,7 @@ class CleanLiveRoot(unittest.TestCase):
     def test_greetd_file_is_the_packages_again_byte_by_byte(self):
         package = '# a comment\n[terminal]\nvt = 1\n\n[default_session]\ncommand = "koema-login"\nuser = "greeter"\n'
         # what iso/airootfs/root/customize_airootfs.sh appends to the package's file
-        live = '\n[initial_session]\ncommand = "koema-comp --real-session"\nuser = "liveuser"\n'
+        live = '\n[initial_session]\ncommand = "/usr/bin/koema-comp --real-session"\nuser = "liveuser"\n'
         with tempfile.TemporaryDirectory() as root:
             make_root(root)
             put(root, "etc/greetd/koemaos.toml", package + live)

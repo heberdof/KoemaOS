@@ -1,0 +1,336 @@
+# Spanish (Latin American, neutral): what Anaconda's own translation says with "usted", said with "tu". Only the
+# strings the package can show (no GTK interface, no subscription). It goes over Fedora's catalogue with
+# msgcat --use-first, after koema-es.po (see the PKGBUILD).
+# Adapted from es.po of Fedora's anaconda-l10n (f45) at the commit the PKGBUILD pins in _l10n; its translators are the
+# ones named at the top of that file, copyright Red Hat, Inc. GPL-2.0-or-later, like it.
+msgid ""
+msgstr ""
+"Project-Id-Version: anaconda-koema\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "\nPress [Enter] to reboot your system.\n"
+msgstr "\nPulsa [Intro] para reiniciar tu equipo.\n"
+
+msgid "\nThe installation was stopped due to an error which occurred while running in non-interactive cmdline mode. Since there cannot be any questions in cmdline mode, edit your kickstart file and retry installation. \nThe exact error message is: \n\n%s. \n\nThe installer will now terminate."
+msgstr "\nLa instalación se interrumpió debido a un error durante la ejecución no interactiva en modo línea de comandos. Dado que no puede haber ninguna pregunta en modo línea de comandos, edita tu archivo kickstart y vuelve a intentar la instalación.\nEl error exacto es:\n\n%s.\n\nEl instalador terminará ahora."
+
+msgid "\nWould you like to use it anyway?"
+msgstr "\n¿Quieres usarlo de todas maneras?"
+
+msgid "%s is currently mounted and cannot be used for the installation. Please unmount it and retry."
+msgstr "%s está montado y no se puede usar para la instalación. Desmóntalo y vuelve a probar."
+
+msgid "An error occurred during Red Hat Insights configuration. Would you like to ignore this and continue with installation?"
+msgstr "Ha ocurrido un error durante la configuración de Red Hat Insights. ¿Quieres omitir esto y continuar con la instalación?"
+
+msgid "An error occurred during registration attempt triggered by the rhsm kickstart command. This could have happened due to incorrect rhsm command arguments or subscription infrastructure issues. Would you like to ignore this and continue with installation?"
+msgstr "Se ha producido un error durante el intento de registro activado por el comando rhsm kickstart. Esto podría haber ocurrido debido a argumentos incorrectos del comando rhsm o problemas en la infraestructura de suscripción. ¿Quieres ignorarlo y continuar con la instalación?"
+
+msgid "An error occurred trying to mount some or all of your system: {message}\n\nSome of it may be mounted under {path}."
+msgstr "Se produjo un error al intentar montar una parte o todo tu sistema: {message}\n\nEs posible que una parte esté montada en {path}."
+
+msgid "An error occurred while activating your storage configuration."
+msgstr "Ha ocurrido un error mientras se activaba tu configuración de almacenamiento."
+
+msgid "At least one of your swap devices does not have a UUID, which is common in swap space created using older versions of mkswap. These devices will be referred to by device path in /etc/fstab, which is not ideal since device paths can change under a variety of circumstances."
+msgstr "Por lo menos uno de tus dispositivos de intercambio ‘swap’ no posee una UUID, algo que suele suceder cuando el espacio ‘swap’ ha sido generado con versiones antiguas de mkswap. Estos dispositivos serán referenciados de acuerdo a su ruta en el archivo /etc/fstab, algo que no es recomendado ya que las rutas a los dispositivos se modifican de acuerdo a diversas circunstancias."
+
+msgid "Btrfs volume defined without any member devices. Either specify member devices or use --useexisting."
+msgstr "Volumen Btrfs definido sin ningún dispositivo miembro. Especifica los dispositivos miembros o utiliza \"--useexisting\"."
+
+msgid "Choose device from above to assign mount point and set format.\nFormats marked with * are new formats meaning ALL DATA on the original format WILL BE LOST!"
+msgstr "Elige un dispositivo de la lista para asignar un punto de montaje y darle formato.\nLos formatos marcados con * son nuevos, indicando que ¡SE PERDERÁN TODOS LOS DATOS del original!"
+
+msgid "Choose from above to assign mount point and/or set format."
+msgstr "Selecciona uno de los discos anteriores para asignar un punto de montaje y/o dar formato."
+
+msgid "Enter a new value for '%(title)s' and press %(enter)s"
+msgstr "Introduce un nuevo valor para '%(title)s' y pulsa %(enter)s"
+
+msgid "Enter an NTP server address and press %s"
+msgstr "Introduce la dirección de un servidor NTP y pulsa %s"
+
+msgid "Exit the shell to continue"
+msgstr "Sal de la consola para continuar"
+
+msgid "Failed to enable Red Hat subscription on the installed system.\n\nYour Red Hat subscription might be invalid (such as due to an expired developer subscription).\n\nWould you like to ignore this and continue with installation?"
+msgstr "No se pudo activar la suscripción de Red Hat en el sistema instalado.\n\nTu suscripción de Red Hat quizá no es válida (tal vez ha caducado la suscripción de desarrollador).\n\n¿Te gustaría ignorar esto y continuar con la instalación?"
+
+msgid "Failed to write boot loader configuration. More information may be found in the log files stored in /tmp"
+msgstr "Ha fallado al escribir la configuración del cargador de arranque. Puedes encontrar más información en los archivos de registro almacenados en /tmp"
+
+msgid "For a UEFI installation, you must include an EFI System Partition on a GPT-formatted disk, mounted at /boot/efi."
+msgstr "Para una instalación UEFI, debes incluir una partición de sistema EFI en un disco formateado GPT, montada en /boot/efi."
+
+msgid "Installation complete. Press %s to quit"
+msgstr "Instalación completa. Pulsa %s para salir"
+
+msgid "Installation requires partitioning of your hard drive. Select what space to use for the install target or manually assign mount points."
+msgstr "La instalación requiere particionar tu disco duro. Selecciona qué espacio usar como destino de la instalación o asigna manualmente los puntos de montaje."
+
+msgid "It is recommended to create a new file system on your %(mount)s partition."
+msgstr "Se recomienda crear un sistema de archivos nuevo en tu partición %(mount)s."
+
+msgid "No Stratis pool exists with the name \"{}\". Specify pools before filesystems."
+msgstr "No existe ningún consorcio Stratis con el nombre «{}». Especifica los consorcios antes que los sistemas de archivos."
+
+msgid "No disks detected.  Please shut down the computer, connect at least one disk, and restart to complete installation."
+msgstr "No se detectó ningún disco. Apaga el equipo, conecta al menos un disco y reinicia para completar la instalación."
+
+msgid "No disks selected; please select at least one disk to install to."
+msgstr "No se seleccionó un disco. Selecciona al menos uno en donde instalar."
+
+msgid "No thin pool exists with the name \"{}\". Specify thin pools before thin volumes."
+msgstr "No existe ningún consorcio ligero con el nombre «{}». Especifica los consorcios ligeros antes que los volúmenes ligeros."
+
+msgid "No valid boot loader target device found. See below for details."
+msgstr "No se encontró un dispositivo de destino válido para el cargador de arranque. Consulta abajo los detalles."
+
+msgid "No volume group exists with the name \"{}\". Specify volume groups before logical volumes."
+msgstr "No existe ningún grupo de volúmenes con el nombre \"{}\". Especifica los grupos de volúmenes antes que los volúmenes lógicos."
+
+msgid "Passphrase given in the {} command is too short in FIPS mode. Please use at least {} characters."
+msgstr "La frase de paso dada en la instrucción {} es demasiado corta en el modo FIPS. Utiliza al menos {} caracteres."
+
+msgid "Password (confirm): "
+msgstr "Contraseña (confirma): "
+
+msgid "Please complete all spokes before continuing"
+msgstr "Por favor, completa todos los campos antes de continuar"
+
+msgid "Please confirm software selection"
+msgstr "Confirma la selección de software"
+
+msgid "Please enter a mount point."
+msgstr "Por favor introduce un punto de montaje."
+
+msgid "Please enter a valid mount point."
+msgstr "Introduce un punto de montaje válido."
+
+msgid "Please press %s to get a shell"
+msgstr "Pulsa %s para ir a la consola"
+
+msgid "Please provide RDP password."
+msgstr "Proporciona la contraseña de RDP."
+
+msgid "Please provide RDP user name & password."
+msgstr "Proporciona el nombre y la contraseña del usuario RDP."
+
+msgid "Please provide RDP user name."
+msgstr "Proporciona el nombre de usuario de RDP."
+
+msgid "Please select language support to install"
+msgstr "Selecciona la compatibilidad de idiomas a instalar"
+
+msgid "Please select new root password. You will have to type it twice."
+msgstr "Selecciona una contraseña de root nueva. La tendrás que escribir dos veces."
+
+msgid "Please select the timezone. Use numbers or type names directly"
+msgstr "Selecciona el huso horario. Utiliza números o escribe los nombres directamente"
+
+msgid "Please ssh install@%s to begin the install."
+msgstr "Ejecuta ssh install@%s para comenzar la instalación."
+
+msgid "Please ssh install@HOSTNAME to continue installation."
+msgstr "Ejecuta ssh install@NOMBRE-SERVIDOR para continuar con la instalación."
+
+msgid "Press <b>Done</b> again to use the password anyway."
+msgstr "Pulsa <b>Hecho</b> de nuevo para usarla de todas formas."
+
+msgid "Press ENTER to continue"
+msgstr "Pulsa «Intro» para continuar"
+
+msgid "Run %s to unmount the system when you are finished."
+msgstr "Ejecuta %s para desmontar el sistema cuando hayas finalizado."
+
+msgid "Select a partition scheme configuration."
+msgstr "Selecciona una configuración de esquema de partición."
+
+msgid "Select an ISO to use as install source"
+msgstr "Selecciona una ISO para utilizar como fuente de la instalación"
+
+msgid "Select an NTP server to remove"
+msgstr "Selecciona un servidor NTP para eliminar"
+
+msgid "Select device containing the ISO file"
+msgstr "Selecciona el dispositivo que contiene el archivo ISO"
+
+msgid "Selected disks {disks} contain volume group '{vg}' that also uses further unselected disks. You must select or de-select all these disks as a set."
+msgstr "Los discos seleccionados {disks} contienen un volumen de grupo '{vg}' que también utiliza más discos no seleccionados. Debes seleccionar o dejar de seleccionar todos estos discos como un conjunto."
+
+msgid "Simultaneous Multithreading (SMT) may improve performance for certain workloads, but introduces several publicly disclosed security issues. You can disable SMT, which may impact performance. Please read %s to understand potential risks and learn about ways to mitigate these risks."
+msgstr "Multihilos Simultaneous (SMT) puede mejorar el rendimiento para ciertas cargas de trabajo, pero presenta varios problemas de seguridad divulgados públicamente. Puedes deshabilitar SMT, lo que puede tener impacto en el rendimiento. Lee por favor %s para entender los riesgos potenciales y conocer maneras de mitigar esos riesgos."
+
+msgid "Simultaneous Multithreading (SMT) technology can provide performance improvements for certain workloads, but introduces several publicly disclosed security issues. You have the option of disabling SMT, which may impact performance. If you choose to leave SMT enabled, please read %s to understand your potential risks and learn about other ways to mitigate these risks."
+msgstr "La tecnología Simultaneous Multithreading (SMT) puede suministrar mejoras de rendimiento para ciertas cargas de trabajo, pero presenta varios problemas de seguridad divulgados públicamente. Tienes la opción de deshabilitar SMT, lo que puede impactar en el rendimiento. Si eliges dejar SMT habilitado, por favor lee %s para entender los riesgos potenciales y aprender sobre las distintas maneras de mitigar esos riesgos."
+
+msgid "Source changed - please verify"
+msgstr "Origen cambiado. Verifícalo"
+
+msgid "Stratis pool \"{}\" defined without any member devices. Either specify member devices or use --useexisting."
+msgstr "Consorcio Stratis \"{}\" definido sin ningún dispositivo miembro. Especifica los dispositivos miembros o utiliza \"--useexisting\"."
+
+msgid "Systemd-boot cannot be utilized with the current type of payload. Choose an installation media that supports package installation."
+msgstr "Systemd-boot no se puede utilizar con el tipo de carga actual. Elige un medio de instalación que admita la instalación de paquetes."
+
+msgid "Text mode provides a limited set of installation options. It does not offer custom partitioning for full control over the disk layout. Would you like to use remote graphical access via the RDP protocol instead?"
+msgstr "El modo texto ofrece un conjunto limitado de opciones de instalación. No te ofrece un particionamiento personalizado para un control total sobre la distribución del disco. ¿Te gustaría utilizar el acceso gráfico remoto a través del protocolo RDP en su lugar?"
+
+msgid "The 'boot' area on your computer is where files needed\nto start the operating system are stored."
+msgstr "El área de arranque (boot) de tu equipo es donde se encuentran\nlos archivos necesarios para iniciar el sistema operativo."
+
+msgid "The 'home' area on your computer is where all your personal\ndata is stored."
+msgstr "El área de inicio (home) de tu equipo es donde se guarda\ntoda tu información personal."
+
+msgid "The 'root' area on your computer is where core system\nfiles and applications are stored."
+msgstr "El área raíz (root) de tu equipo es donde se almacenan\nel sistema de archivos y las aplicaciones principales."
+
+msgid "The 'swap' area on your computer is used by the operating\nsystem when running low on memory."
+msgstr "El área de intercambio (swap) de tu equipo la usa el sistema\noperativo cuando se está quedando sin memoria."
+
+msgid "The LDL DASD disk {name} ({busid}) cannot be used for the installation. Please format it."
+msgstr "El disco DASD LDL {name} ({busid}) no se puede utilizar para la instalación. Por favor, formatéalo."
+
+msgid "The RAID level you have selected ({level}) requires more disks ({min}) than you currently have selected ({count})."
+msgstr "El nivel RAID que has seleccionado ({level}) requiere más discos ({min}) actualmente de los ({count}) que has seleccionado."
+
+msgid "The existing unlocked LUKS device {} cannot be used for the installation without an encryption key specified for this device. Please, rescan the storage."
+msgstr "El dispositivo LUKS desbloqueado existente {} no puede ser usado para la instalación sin una clave de cifrado especificada para este dispositivo. Por favor, vuelve a analizar el almacenamiento."
+
+msgid "The following error occurred during the installation:\n\n{details}\n\nWould you like to ignore this and continue with installation?"
+msgstr "Ha ocurrido el siguiente error durante la instalación:\n\n{details}\n\n¿Te gustaría ignorar esto y continuar con la instalación?"
+
+msgid "The following error occurred while installing the boot loader. The system will not be bootable. Would you like to ignore this and continue with installation?"
+msgstr "El siguiente error ocurrió mientras se instalaba el gestor de arranque. El sistema no se podrá arrancar. ¿Te gustaría ignorar esto y continuar con la instalación?"
+
+msgid "The following software marked for installation has errors.\nThis is likely caused by an error with your installation source.\n\n"
+msgstr "El siguiente software marcado para instalación tiene errores.\nParece como un error con tu origen de instalación.\n\n"
+
+msgid "The following unformatted or LDL DASDs have been detected on your system. You can choose to format them now with dasdfmt or cancel to leave them unformatted. Unformatted DASDs cannot be used during installation.\n\n"
+msgstr "Se han detectado los siguientes DASD sin formato o con formato LDL en tu sistema. Puedes darles formato ahora con dasdfmt o cancelar para dejarlos como están. Los DASD no se pueden utilizar sin formato durante la instalación.\n\n"
+
+msgid "The installation was stopped due to what seems to be a problem with your hardware. The exact error message is:\n\n%s.\n\n The installer will now terminate."
+msgstr "La instalación se paró debido a que parece haber un problema con tu hardware. El mensaje de error exacto es:\n\n%s.\n\n El instalador finalizará ahora."
+
+msgid "The passphrase you have provided contains non-ASCII characters. You may not be able to switch between keyboard layouts when typing it."
+msgstr "La frase de acceso que has proporcionado contiene caracteres fuera del intervalo ASCII. Es probable que no seas capaz de cambiar la disposición del teclado cuando necesites teclearla."
+
+msgid "The password you have provided contains non-ASCII characters. You may not be able to switch between keyboard layouts when typing it."
+msgstr "La contraseña que has proporcionado contiene caracteres fuera del intervalo ASCII. Es probable que no seas capaz de cambiar la disposición del teclado cuando necesites teclearla."
+
+msgid "The rescue environment will now attempt to find your Linux installation and mount it under the directory : %s.  You can then make any changes required to your system.  Choose '1' to proceed with this step.\nYou can choose to mount your file systems read-only instead of read-write by choosing '2'.\nIf for some reason this process does not work choose '3' to skip directly to a shell.\n\n"
+msgstr "El entorno de rescate intentará encontrar tu instalación de Linux y montarla bajo el directorio : %s. Posteriormente podrás realizar los cambios necesarios al sistema.  Elige '1' para continuar con este paso.\nPuedes elegir montar tu sistema de archivos en modo de solo lectura en lugar de lectura-escritura si eliges '2'.\nSi este proceso no funcionase por algún motivo, elige '3' para saltar directamente a una consola.\n\n"
+
+msgid "There is a problem with your existing storage configuration or your initial settings, for example a kickstart file. You must resolve this matter before the installation can proceed. There is a shell available for use which you can access by pressing ctrl-alt-f1 and then ctrl-b 2.\n\nOnce you have resolved the issue you can retry the storage scan. If you do not fix it you will have to exit the installer."
+msgstr "Hay un problema en la configuración de almacenamiento actual o en tus ajustes iniciales, por ejemplo un archivo kickstart. Debes solucionarlo antes de continuar con la instalación. Hay una consola que puedes utilizar oprimiendo las teclas Ctrl+Alt+F1, y luego, Ctrl+B 2.\n\nCuando hayas solucionado el problema puedes reintentar el análisis del almacenamiento. Si no lo corriges, deberás salir del instalador."
+
+msgid "This %(type)s device is missing member devices. You can remove it or select a different device."
+msgstr "A este dispositivo %(type)s le faltan dispositivos miembros. Puedes retirarlo o seleccionar uno diferente."
+
+msgid "This LVM Volume Group is missing %(missingPVs)d of %(totalPVs)d physical volumes. You can remove it or select a different device."
+msgstr "A este Grupo de Volúmenes LVM le faltan %(missingPVs)d de %(totalPVs)d volúmenes físicos. Puedes borrarlo o seleccionar un dispositivo diferente."
+
+msgid "This Software RAID array is missing %(missing)d of %(total)d member partitions. You can remove it or select a different device."
+msgstr "Esta matriz de Software RAID está desaparecida %(missing)d de %(total)d particiones miembro. Puedes borrarla o seleccionar un dispositivo diferente."
+
+msgid "Use graphical mode via Remote Desktop Protocol"
+msgstr "Utiliza el modo gráfico por medio del Protocolo de Escritorio Remoto"
+
+msgid "Volume group \"{}\" defined without any physical volumes. Either specify physical volumes or use --useexisting."
+msgstr "Grupo de volúmenes \"{}\" definido sin ningún volumen físico. Especifica los volúmenes físicos o utiliza \"--useexisting\"."
+
+msgid "Warning: All storage changes made using the installer will be lost when you choose to format.\n\nProceed to run dasdfmt?\n"
+msgstr "Advertencia: Todos los cambios de almacenamiento hechos mediante el instalador se perderán cuando se elija formatear.\n\n¿Quieres proseguir y ejecutar dasdfmt?\n"
+
+msgid "Warning: An atomic system has been detected. It is not recommended to make manual changes to the deployment directories as this may break system integrity. Only modify /etc, /var, or boot loader configuration files as needed.\n\n"
+msgstr "Aviso: se ha detectado un sistema atómico. No se recomienda hacer cambios manuales en los directorios de despliegue, ya que pueden romper la integridad del sistema. Modifica solo /etc, /var o los archivos de configuración del cargador de arranque, según sea necesario.\n\n"
+
+msgid "Warning: The rescue shell will trigger SELinux autorelabel on the subsequent boot. Add \"enforcing=0\" on the kernel command line for autorelabel to work properly.\n"
+msgstr "Advertencia: la consola de rescate hará que SELinux vuelva a etiquetar los archivos en el siguiente arranque. Agrega «enforcing=0» a la línea de comandos del kernel para que el reetiquetado funcione correctamente.\n"
+
+msgid "Warning: This will revert all changes done so far.\nDo you want to proceed?\n"
+msgstr "Advertencia: se desharán los cambios hechos hasta ahora.\n¿Quieres continuar?\n"
+
+msgid "Wayland was unable to start on your machine. Would you like to start an RDP session to connect to this computer from another computer and perform a graphical installation or continue with a text mode installation?"
+msgstr "Wayland fue incapaz de iniciarse en tu equipo. ¿Te gustaría iniciar una sesión RDP para conectarte a este equipo desde otro y ejecutar una instalación gráfica, o quieres continuar con la instalación en modo de texto?"
+
+msgid "When finished, please exit from the shell and your system will reboot.\n"
+msgstr "Cuando termines, sal de la consola y el sistema se reiniciará.\n"
+
+msgid "Workarounds for manual installations:\n* Select only the disks with the same sector size during manual installation in graphical or text mode.\n* When disks with inconsistent sector size are selected for the installation, restrict each created LVM Volume Group to use Physical Volumes with the same sector size. This can only be done in graphical mode in the Custom partitioning spoke.\n\nWorkarounds for kickstart installations:\n* Restrict what disks are used for the partitioning by specifying 'ignoredisk --drives=..' or 'ignoredisk --only-use=..'.\n* Specify what disks should be used for each created LVM Physical Volume: 'partition pv.1 --ondisk=..'.\n\nGeneral workarounds:\n* Plain partitioning scheme can be used instead of LVM.\n* Some drives support re-configuration of sector sizes, for example by running 'hdparm --set-sector-size=<SIZE> <DEVICE>'.\n"
+msgstr "Soluciones para las instalaciones manuales:\n* Selecciona sólo los discos con el mismo tamaño de sector durante la instalación manual en modo gráfico o de texto\n* Cuando se seleccionan discos con tamaños de sector inconsistentes para la instalación, restringe cada Grupo de Volumen LVM creado para usar Volúmenes Físicos con el mismo tamaño de sector. Esto sólo se puede hacer en el modo gráfico en la casilla \"Particionamiento personalizado\".\n\nSoluciones para las instalaciones kickstart:\n* Restringir qué discos se utilizan para la partición especificando 'ignoredisk --drives=...' o 'ignoredisk --only-use=..'.\n* Especificar qué discos se deben utilizar para cada volumen físico LVM creado: 'partition pv.1 --ondisk=..'.\n\nSoluciones generales:\n* Se puede utilizar un esquema de partición simple en lugar de LVM.\n* Algunas unidades admiten la reconfiguración del tamaño de los sectores, ejecutando por ejemplo 'hdparm --set-sector-size=<SIZE> <DEVICE>'.\n"
+
+msgid "You have not specified a swap partition. %(requiredMem)s of memory is recommended to continue installation without a swap partition, but you only have %(installedMem)s."
+msgstr "No has especificado una partición de intercambio. Se recomiendan %(requiredMem)s de memoria para continuar con la instalación sin una partición de intercambio, pero solo tienes %(installedMem)s."
+
+msgid "You have not specified a swap partition. %(requiredMem)s of memory is required to continue installation without a swap partition, but you only have %(installedMem)s."
+msgstr "No has especificado una partición de intercambio. Se necesitan %(requiredMem)s de memoria para continuar con la instalación sin una partición de intercambio, pero solo tienes %(installedMem)s."
+
+msgid "You selected disk %(selected)s, which contains devices that also use unselected disk %(unselected)s. You must select or de-select these disks as a set."
+msgid_plural "You selected disk %(selected)s, which contains devices that also use unselected disks %(unselected)s. You must select or de-select these disks as a set."
+msgstr[0] "Has elegido el disco %(selected)s, el cual contiene dispositivos que también usan el disco no seleccionado %(unselected)s. Debes elegir o remover estos discos en conjunto."
+msgstr[1] "Has elegido el disco %(selected)s, el cual contiene dispositivos que también usan los discos no seleccionados %(unselected)s. Debes elegir o remover estos discos en conjunto."
+
+msgid "You will have to press <b>Done</b> twice to confirm it."
+msgstr "Tendrás que presionar <b>Hecho</b> dos veces para confirmar la acción."
+
+msgid "You will have to type the password twice."
+msgstr "Tendrás que teclear la contraseña dos veces."
+
+msgid "Your %(mount)s partition is less than %(size)s which is lower than recommended for a normal %(productName)s install."
+msgstr "Tu partición %(mount)s es menor de %(size)s, menos de lo recomendado para una instalación normal de %(productName)s."
+
+msgid "Your %(mount)s partition is too large for %(format)s formatting (allowable size is %(minSize)s to %(maxSize)s)"
+msgstr "Tu partición %(mount)s es muy grande para el formato %(format)s (el tamaño permitido es %(minSize)s a %(maxSize)s)"
+
+msgid "Your %(mount)s partition is too small for %(format)s formatting (allowable size is %(minSize)s to %(maxSize)s)"
+msgstr "Tu partición %(mount)s es muy pequeña para el formato %(format)s (el tamaño permitido es %(minSize)s a %(maxSize)s)"
+
+msgid "Your %(mount)s partition size is lower than required %(size)s."
+msgstr "El tamaño de tu partición %(mount)s es más bajo del requerido %(size)s."
+
+msgid "Your %s must be on a separate partition or LV."
+msgstr "Tu %s debe estar en una partición separada o un LV."
+
+msgid "Your BIOS-based system needs a special partition to boot from a GPT disk label. To continue, please create a 1MiB 'biosboot' type partition on the {} disk."
+msgstr "Tu sistema basado en BIOS necesita una partición especial para arrancar desde un disco de particiones GPT. Para continuar, crea una partición de tipo 'biosboot' de 1MiB en el disco {}."
+
+msgid "Your root partition must be on a device of type: %s."
+msgstr "Tu partición raíz debe estar en un dispositivo del tipo: %s."
+
+msgid "Your system has been mounted under %(mountpoint)s.\n\nIf you would like to make the root of your system the root of the active system, run the command:\n\n\tchroot %(mountpoint)s\n\n"
+msgstr "Tu sistema se ha montado bajo el %(mountpoint)s.\n\nSi quisieras que la raíz de tu sistema pase a ser la del sistema activo, ejecuta el comando:\n\n\tchroot %(mountpoint)s\n\n"
+
+msgid " Try the text mode installer by running:\n\n'/usr/bin/liveinst -T'\n\n from a root terminal."
+msgstr " Intenta utilizar el instalador en modo texto ejecutando:\n\n«/usr/bin/liveinst -T»\n\n desde un terminal root."
+
+msgid "Enter '%s' to ignore the warning and attempt to install anyway."
+msgstr "Usa «%s» para hacer caso omiso al aviso y comenzar con la instalación."
+
+msgid "GNOME remote desktop RDP: user name and password set"
+msgstr "RDP de escritorio GNOME remoto: nombre de usuario y contraseña establecidos"
+
+msgid "The passphrases you entered were different. Please try again."
+msgstr "Las frases de acceso introducidas son diferentes. Inténtalo de nuevo."
+
+msgid "The passwords you entered were different. Please try again."
+msgstr "Las contraseñas introducidas son diferentes. Inténtalo de nuevo."
+
+msgid "The system will not be bootable. The firmware does not support XFS file system features on the boot file system. Upgrade the firmware or change the file system type."
+msgstr "El sistema no se podrá arrancar. El firmware no es compatible con las funciones del sistema de archivos XFS en el sistema de archivos de arranque. Moderniza el firmware o cambia el sistema de archivos."
+
+msgid "Use of this product is subject to the license agreement found at:"
+msgstr "El uso de este producto está sujeto al acuerdo de licencia que encontrarás en:"
+
+msgid "%(deviceName)s may not have enough space for grub2 to embed core.img when using the %(fsType)s file system on %(deviceType)s"
+msgstr "%(deviceName)s puede no tener suficiente espacio para grub2 al integrar el core.img cuando utilizas el sistema de archivos %(fsType)s sobre %(deviceType)s"
+
+msgid "Incorrectly specified origin of the snapshot. Use format \"VolGroup/LV-name\""
+msgstr "Origen de la instantánea incorrecto. Usa el formato \"GrupoDeVolumen/NombreDeVolumenLógico\""
+
+msgid "Please provide a default LUKS passphrase for all devices you want to encrypt. You will have to type it twice."
+msgstr "Proporciona una contraseña para LUKS predeterminada para todos los dispositivos que quieras cifrar. La tendrás que escribir dos veces."

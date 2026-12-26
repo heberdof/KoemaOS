@@ -1,0 +1,5 @@
+#!/bin/sh
+# Started by pkexec, as root, for whoever sits at the computer (the action org.koema.suspensao.buscar). It takes nothing
+# from who asks: no argument is read. How it ends says nothing: whoever asked reads the kept state.
+PATH=/usr/bin; export PATH
+exec timeout -k 1 5 systemctl --no-ask-password start koema-suspensao-buscar.service

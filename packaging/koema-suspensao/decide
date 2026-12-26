@@ -1,0 +1,50 @@
+#!/bin/sh
+# Usage: decide [<folder>]
+# Started by the pacman hook before a transaction that changes an installed package. Ends with 75 only when the updates
+# are suspended now; with anything else, on purpose or by a fault, the hook lets the transaction go on.
+PATH=/usr/bin; export PATH
+pasta=${1:-/var/lib/koema-suspensao}
+. "${0%/*}/formato" || exit 0
+
+# The only place that asks for the fetch: five seconds at most. How it ended says nothing (systemctl ends well inside a
+# chroot without doing anything, and the service may end after we leave): what is kept decides.
+# In a chroot (the repair from the live image) there is no systemd to ask: without a fetch of our own, a release would
+# never reach a machine that kept a suspension.
+pedir_busca() {
+    if systemd-detect-virt --quiet --chroot; then timeout -k 1 5 "${0%/*}/buscar" "$pasta"
+    else timeout -k 1 5 systemctl --no-ask-password start koema-suspensao-buscar.service; fi
+}
+
+pedir_busca < /dev/null > /dev/null 2>&1
+# read once: `buscar` may change the state at any moment
+{ estado=$(cat "$pasta/estado"); } 2> /dev/null
+em_vigor "$estado" || exit 0
+
+lingua=${LC_ALL:-${LC_MESSAGES:-${LANG:-$(sed -n 's/^LANG=//p' /etc/locale.conf 2> /dev/null | tr -d '"')}}}
+case "$lingua" in
+    pt*)
+        motivo=$(valor motivo.pt-br "$estado")
+        titulo='Atualizações do sistema suspensas por enquanto'
+        corpo='Para proteger o seu computador, o KoemaOS suspendeu as atualizações do sistema.'
+        rotulo='Motivo:'
+        espera='Já estamos resolvendo. Assim que estiver resolvido, as atualizações serão liberadas e você receberá um aviso. Enquanto isso, pode continuar usando o computador normalmente.'
+        fim='Nada foi alterado no sistema.' ;;
+    es*)
+        motivo=$(valor motivo.es "$estado")
+        titulo='Actualizaciones del sistema suspendidas por ahora'
+        corpo='Para proteger tu equipo, KoemaOS suspendió las actualizaciones del sistema.'
+        rotulo='Motivo:'
+        espera='Ya lo estamos resolviendo. En cuanto esté resuelto, las actualizaciones se liberarán y recibirás un aviso. Mientras tanto, puedes seguir usando el equipo normalmente.'
+        fim='No se cambió nada en el sistema.' ;;
+    *)
+        motivo=$(valor motivo.en "$estado")
+        titulo='System updates suspended for now'
+        corpo='To protect your computer, KoemaOS has suspended system updates.'
+        rotulo='Reason:'
+        espera='We are already working on it. As soon as it is resolved, updates will be released and you will get a notice. Meanwhile, you can keep using your computer as usual.'
+        fim='Nothing was changed on the system.' ;;
+esac
+printf '\n%s\n\n%s\n%s %s\n\n%s\n\n%s\n\n' "$titulo" "$corpo" "$rotulo" "$motivo" "$espera" "$fim"
+# tells the Shell that a transaction was held back; never through a link, which would make a file somewhere else
+[ -L "$pasta/barrado" ] || touch "$pasta/barrado" 2> /dev/null
+exit 75
