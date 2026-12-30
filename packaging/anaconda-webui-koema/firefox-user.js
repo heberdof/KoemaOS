@@ -17,7 +17,8 @@ user_pref("browser.aboutConfig.showWarning", false);
 // koemaos-instalar sets, and uses the language package (firefox-i18n-*) of that language. It is fixed when
 // Firefox starts: the language chosen later on the first screen changes the page, not the box.
 // The first load of the page is in the language of the live system (the installer's own is only known after
-// it starts, and the page reloads itself in it): without this the first paint is in English
+// it starts, and the page reloads itself in it): without this the first paint is in English. webui-desktop adds a
+// line like this one, which wins, for the language the installer is started in
 user_pref("intl.accept_languages", "pt-BR, pt, en-US, en");
 
 // Don't have any startup page, nor first run and "what's new" pages

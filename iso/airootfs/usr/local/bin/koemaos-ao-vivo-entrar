@@ -1,0 +1,66 @@
+#!/usr/bin/python3 -I
+"""greetd's first program in the live image (/etc/greetd/koemaos-ao-vivo.toml): it logs the live user in, at the start and
+after each leave. The live user has no password and nobody is told the name, so the login screen would be a dead end.
+
+The login screen opens instead when this is not the live medium, when greetd refuses or asks something (a password was
+given to the account), and when three sessions in a row lasted less than 20 seconds each: a session that
+dies at once must not go round for ever."""
+import json, os, socket, struct, sys, time
+
+LIVE = "/run/archiso"  # archiso mounts the medium there: no installed system has it
+RECORD = "/tmp/koemaos-ao-vivo-entrar"  # when the last session was opened, and how many short ones came before it
+SHORT, TRIES = 20, 3
+SCREEN = ["/usr/bin/koema-comp", "--login", "-c", "/usr/bin/koema-login"]
+
+
+def now():
+    return time.clock_gettime(time.CLOCK_BOOTTIME)
+
+
+def ask(greetd, **message):
+    text = json.dumps(message).encode()
+    greetd.write(struct.pack("=I", len(text)) + text)
+    greetd.flush()
+    size = struct.unpack("=I", greetd.read(4))[0]
+    return json.loads(greetd.read(size))["type"] == "success"
+
+
+def short_ones():
+    """How many short sessions in a row there were, up to the one that has just ended."""
+    try:
+        with open(RECORD) as f:
+            opened, short = f.read().split()
+        return int(short) + 1 if now() - float(opened) < SHORT else 0
+    except FileNotFoundError:
+        return 0
+    except ValueError:  # empty or damaged, as a full /tmp leaves it: no count to trust, so the screen, once
+        return TRIES
+
+
+def enter(path):
+    """Opens the live user's session; False if the login screen has to."""
+    try:
+        if not os.path.isdir(LIVE):
+            return False
+        short = short_ones()
+        if short > TRIES - 1:
+            os.unlink(RECORD)  # who goes in from the screen has the return again
+            print("koemaos-ao-vivo-entrar: too many short sessions, or no record of them that can be read; the login screen opens", file=sys.stderr)
+            return False
+        # before the session: with no record there would be no end to the tries
+        with open(RECORD, "w") as f:
+            f.write(f"{now()} {short}")
+        with socket.socket(socket.AF_UNIX) as s:
+            s.connect(path)
+            with s.makefile("rwb") as greetd:
+                if ask(greetd, type="create_session", username="liveuser") and ask(
+                        greetd, type="start_session", cmd=["/usr/bin/koema-comp --real-session"], env=[]):
+                    return True
+                ask(greetd, type="cancel_session")
+    except (OSError, ValueError, KeyError, struct.error) as error:
+        print("koemaos-ao-vivo-entrar:", error, file=sys.stderr)
+    return False
+
+
+if __name__ == "__main__" and not enter(os.environ.get("GREETD_SOCK", "")):
+    os.execv(SCREEN[0], SCREEN)

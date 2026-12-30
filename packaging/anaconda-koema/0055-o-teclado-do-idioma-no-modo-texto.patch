@@ -1,0 +1,56 @@
+--- a/pyanaconda/ui/tui/spokes/language_support.py
++++ b/pyanaconda/ui/tui/spokes/language_support.py
+@@ -25,9 +25,11 @@
+ from pyanaconda import localization
+ from pyanaconda.core.constants import TIMEZONE_PRIORITY_LANGUAGE
+ from pyanaconda.core.i18n import N_, _
++from pyanaconda.keyboard import can_configure_keyboard
+ from pyanaconda.localization import get_suggested_timezone
+ from pyanaconda.modules.common.constants.services import LOCALIZATION, TIMEZONE
+ from pyanaconda.modules.common.util import is_module_available
++from pyanaconda.modules.localization.localed import LocaledWrapper
+ from pyanaconda.ui.categories.localization import LocalizationCategory
+ from pyanaconda.ui.common import FirstbootSpokeMixIn
+ from pyanaconda.ui.tui.spokes import NormalTUISpoke
+@@ -80,6 +82,7 @@
+         self._l12_module = LOCALIZATION.get_proxy()
+ 
+         self._selected = self._l12_module.Language
++        self._set_keyboard_of_language()
+         self.initialize_done()
+ 
+     @property
+@@ -152,8 +155,33 @@
+     def apply(self):
+         """ Store the selected lang support locales """
+         self._l12_module.Language = self._selected
++        self._set_keyboard_of_language()
+ 
+         # Koema: the timezone follows the language until the person picks one
+         suggested = get_suggested_timezone(self._selected)
+         if suggested and is_module_available(TIMEZONE):
+             TIMEZONE.get_proxy().SetTimezoneWithPriority(suggested, TIMEZONE_PRIORITY_LANGUAGE)
++
++    def _set_keyboard_of_language(self):
++        """Koema: the passwords are typed with the keyboard that the installed system will have.
++
++        The text interface has no keyboard screen, so only inst.keymap= can have chosen another one.
++        """
++        if self._l12_module.KeyboardKickstarted:
++            if can_configure_keyboard():
++                self._l12_module.SetCompositorLayouts(
++                    self._l12_module.XLayouts,
++                    self._l12_module.LayoutSwitchOptions
++                )
++        else:
++            self._l12_module.XLayouts = []
++            self._l12_module.SetXKeyboardDefaults()
++
++        # A Linux console does not follow the compositor: localed loads its keymap. In a window
++        # this only changes the consoles. There is no sure way to know which one this is: sudo
++        # and tmux hide it.
++        keymap = self._l12_module.VirtualConsoleKeymap
++        if keymap:
++            LocaledWrapper().set_keymap(keymap)
++        else:
++            LocaledWrapper().set_and_convert_layouts(self._l12_module.XLayouts)

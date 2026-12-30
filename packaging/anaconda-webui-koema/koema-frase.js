@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // The passphrases of the encrypted disk: what the boot can be asked for, and the recovery one the installer makes.
-// Both are typed when the computer starts, before any keyboard layout is loaded, so they are printable ASCII.
+// Both are typed when the computer starts, so they are printable ASCII.
 
 export const isAscii = senha => /^[\x20-\x7E]*$/.test(senha);
 

@@ -1,0 +1,9 @@
+# The live image only: greetd reads this file in the place of the koemaos package's koemaos.toml, which stays as the
+# package has it (/etc/systemd/system/greetd.service.d/zz-ao-vivo.conf). The installer deletes both.
+[terminal]
+vt = 1
+
+# the live user goes in by itself, at the start and after each leave
+[default_session]
+command = "/usr/local/bin/koemaos-ao-vivo-entrar"
+user = "greeter"

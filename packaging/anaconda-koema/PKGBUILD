@@ -15,7 +15,7 @@ pkgname=anaconda-koema
 _commit=9be834bf2500afddedee3f8f4b3496a474241c32
 _tag=anaconda-45.30
 pkgver=45.30
-pkgrel=39
+pkgrel=46
 # The Portuguese (Brazil) and Spanish catalogs of the installer: Fedora's, from the anaconda-l10n repository
 # at the commit anaconda-45.30 pins in po/l10n-config.mk (the release tarball has no .po files),
 # plus koema-pt_BR.po and koema-es.po for the strings our patches added, and es-tu.po for
@@ -98,7 +98,11 @@ source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$_tag.tar.gz"
         0051-nao-espera-o-relogio-do-hardware-no-live.patch
         koema-es.po
         es-tu.po
-        "anaconda-l10n-es-$_l10n.po::https://raw.githubusercontent.com/rhinstaller/anaconda-l10n/$_l10n/f45/es.po")
+        "anaconda-l10n-es-$_l10n.po::https://raw.githubusercontent.com/rhinstaller/anaconda-l10n/$_l10n/f45/es.po"
+        0052-recusa-na-sessao-ao-vivo-que-foi-atualizada.patch
+        0053-o-teclado-do-instalador-vale-na-sessao-ao-vivo.patch
+        0054-o-sistema-instalado-nao-entra-sozinho.patch
+        0055-o-teclado-do-idioma-no-modo-texto.patch)
 sha256sums=('5f2ab78c295e7512ead12de2fafe4c3af085f1f46588fac3875f9b793660c9cb'
             'c4315b2ad6029351a983e2ec0ed5d3ee43db6de73fb0b492cdddf94afd81853e'
             '9b2b5cff6a8bcb8e5cfce96429969471a25832f15ca7df4d0ff791218efcb87c'
@@ -131,9 +135,9 @@ sha256sums=('5f2ab78c295e7512ead12de2fafe4c3af085f1f46588fac3875f9b793660c9cb'
             '5621b352f2a1014fa983ff8b78dd9332a1c80ca48aa7ff25bc5440f1b3e562bb'
             'fd6b4abe205e84888f21d223bdc634f40fd5c468861f0e7a322c541ff434c87f'
             'd29c1fc94d07af28fb18ac323732cd034b26e04de2feab6cfdf08776fa624db7'
-            '0515a8015e76a74649aa2ad7c39874f49aa4f606d21f489258e6cd5c032ec15e'
+            'a18dfb7bb5580250bc443f249a0ec315d04fa88f21a30a15eb6ff07a8aa51a3f'
             '5ea42b570fc632376c7d682d9267d3ab931bcc2e926e3bce92d68920f9d99fab'
-            '47e91cfae063b0aad24cc4c5af76514c6a522e9faccd94fe2350cf6c9390f40d'
+            '8e4efd266e872b093439e3dfb026bf8c719c512264db817c722e345fd3bb73d1'
             '838cbd0027c9e16258b2718db8a18dd3879ab2e72c480638e0f47973bca56740'
             '9682ff238ee5cea2fd9c3f01db8532426dc3bec1492fdc701684738f789c5b3f'
             '421da6e71d5d6a887b50eecaf44441fe91cd744990a54b161c035f5a246c05f5'
@@ -141,8 +145,8 @@ sha256sums=('5f2ab78c295e7512ead12de2fafe4c3af085f1f46588fac3875f9b793660c9cb'
             '72315341c016ba81723194791c7683b45479ea3b847fb74f9588b471964b2c43'
             '2cc45933fa6bdeb6990b2537c116147023ab3cbf44bf904560ba441a1d0e35f2'
             'd326f3eeda4aa39c94abcfdbe82d2a501a1d95b3ae5c12ec43d109a6bbe79fb4'
-            '1ba480be79b510331f903a995f374bba7f27e3af9cbbeb6a5d12db78cb44fa17'
-            '4415ebb943f87d96d7fb85ca8bfeb6e72603c3c557fa67b9f3a084ed1cefeee7'
+            '996396e6dba527010f6680456dd5f808c41632ee3eacdc58c3ce3ed612cfe613'
+            '9045f9579da67c3495e32a8bb1cf88370f5e5cb372a99fb1b152341c8897fe2f'
             '9c2ad761dc2a1171ebb60f87d8912a918cd0b7e5fe021544387021b16e5b184b'
             '05f298da27263f36af465d95c1cc460983e301ca2307bdb16a3f44fb8769c715'
             '56ad365454e8cc054cf4ea8361b6027fd0261c2e0cce138fcfe37b7ed8eaa960'
@@ -156,15 +160,20 @@ sha256sums=('5f2ab78c295e7512ead12de2fafe4c3af085f1f46588fac3875f9b793660c9cb'
             'cfd99addeb597325d083ff3580271d5c7255aef72cfd4cdfd3c905abdb225f11'
             'bd2f76ce61093215bf2325d99b2aaec3de77285e798eb4b65b7260a7e23f5ba2'
             'ab178c6f13e557ff727123e6c5d52cd1965409d584dab5ba1c3e1a91ba0d1c2f'
-            '91e0a2a6743806d2944b25db3711cf212a3a07a2c93b8fc9694b7cc83f2e658a'
-            '6ba05b7506bf1b95950716279423295f6694d56c1c0010a1eb2ed9540768b1da'
-            'c2d045ca0cfd96778a889ac892cb0e30e467e8b5fa9dda49c15ae3da4ca467e9'
-            '8d2714b37f89f7888e5c96c1c2d847bdff9c9a273f8aa3943da327e98d3c50fe')
+            'e8c0a3ad2c8a2cba684a6e5acfcc023ee9d61ff45e35a9b7ea798843a74eb1e1'
+            '2236743fb0469c74d3872a8fcf69affec16fe4b12286d5c91de981a4755860c2'
+            '4d5bccc572bfbf3c493c4d42a74c0fb419c4968e5b083c0da9edd13ecec7bc22'
+            '8d2714b37f89f7888e5c96c1c2d847bdff9c9a273f8aa3943da327e98d3c50fe'
+            '5af9833174ec51ac66e143fc65c264329ee253d2f4cd78e163aa60675841b62b'
+            '32afdc1d2f6db61f93bfd52b4360ed97e2fd43bbe31c01ada247fb1d6cc59712'
+            'b81485c0fb1ea032b2570d5771a5822f18b379235ed52b8b7abccdbdd23abc4e'
+            '5e9ed681b2595c43778ce5b53bb75aafcfc55bd8bf0679cffac12c97b5402237')
 backup=(etc/anaconda/anaconda.conf)
 
 prepare() {
   cd "anaconda-$_tag"
-  for p in "$srcdir"/00*.patch; do patch -Np1 -i "$p"; done
+  # without the .orig copies patch leaves when a hunk moved: they would go in the package
+  for p in "$srcdir"/00*.patch; do patch -Np1 --no-backup-if-mismatch -i "$p"; done
   # what the patches leave without a user: the kickstart engine, the GTK interface, the
   # Subscription module (RHEL), their D-Bus service files
   rm -rf pyanaconda/core/kickstart pyanaconda/kickstart.py pyanaconda/modules/boss/kickstart_manager \

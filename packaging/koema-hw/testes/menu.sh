@@ -104,11 +104,12 @@ rm "$cfg"; : > "$t/said"
 transaction kernel
 [ ! -e "$t/made" ] && [ ! -s "$t/said" ] && [ -z "$(ls "$r/boot/grub")" ] || fail "no grub.cfg: something was done"
 
-# the moment: after the transaction, on the first installation of the package and on every upgrade of it, with a
-# kernel or not; by name after the kernel, the boot image, the driver check and the theme (the menu names its fonts)
+# the moment: after the transaction, on the first installation of the package or of koema-boot (whose theme has the
+# fonts the menu loads) and on every upgrade of either, with a kernel or not; by name after the kernel, the boot image,
+# the driver check and the theme
 hook=$here/koema-hw-menu.hook
 for line in "When = PostTransaction" "Type = Package" "Operation = Install" "Operation = Upgrade" "Target = koema-hw" \
-    "Exec = /usr/share/libalpm/scripts/koema-hw-menu"; do
+    "Target = koema-boot" "Exec = /usr/share/libalpm/scripts/koema-hw-menu"; do
     grep -qx "$line" "$hook" || fail "the hook has no line: $line"
 done
 last=$(printf '%s\n' koema-hw-menu 90-mkinitcpio-install 95-koema-hw koema-boot-plymouth koema-boot-tema | LC_ALL=C sort | tail -n 1)

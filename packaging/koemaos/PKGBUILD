@@ -4,7 +4,7 @@
 # Arch container and checks it with the three local packages installed beside it.
 pkgname=koemaos
 pkgver=0.1.14
-pkgrel=10
+pkgrel=15
 pkgdesc='KoemaOS: the Koema desktop and the system services it needs, enabled by preset'
 arch=(any)
 url='https://github.com/heberdof/KoemaOS'
@@ -96,9 +96,15 @@ source=(
   koemaos-wireplumber.hook
   69-koemaos-texttopdf.conf
   koemaos-gcr-ssh-agent.conf
+  koemaos-ssh-askpass.sh
+  koemaos-ssh-askpass.conf
+  koemaos-ssh-askpass-generator.sh
+  koemaos-ssh-confere.sh
+  zzz-koemaos-sync.hook
+  koemaos-sulogin.conf
 )
 sha256sums=(
-  59152b8fd2bfff78e2c76adae340f47bd045688ab0e0f8753290f336dae2f317
+  85bd9af03e5bd5bf4ef57cd08a0df9e9f8576f9ba9848f3d4ba839550b251c58
   65ae53cdc6fd4d323e8bab7796c0f743744d181897a349bccdc2e4259cf60cfc
   6d6fa3b3fc77836445c55e94d9da3d823ee8ed907e778e2014f8dde4a3c2b3fd
   08ce8baa564a2f5779f2fcb767693792add55bc1d1a5e6324fcc8888b1554fee
@@ -123,6 +129,12 @@ sha256sums=(
   22c5d5e8ecca167cc1a6b224b9a3fc4afe20efa0d0dc06a99914c8ad10f10d0b
   4fe8eebfc9a6ab1603fe6264c9ffba7f9d7c9a7a54ed62c655e18b5f167f1329
   a377578bbf8092b5c8e391b8df1fa4fa479d1680a244cda9cb4ef657e78bd98b
+  73a3d94a8151b0ac1870264b234f6cc8e622dba10a1a5fe2866efcdc7d1a13f8
+  9040162f97e8fef77309055e9563e19ff7b552d2120d0d658a137d37af63483d
+  5a74efbe543027301ecd2e2809950b44f7a4ae853ef82838109f71f29c7551b0
+  9ea60300ae0013a3644dc236b3531bdd116547eec81da68814455752a80ed4ef
+  b9c872e9e29723d6f7f774ae640e2f4ca9d6b3130fde56c338c2cc526544360f
+  aa84f1aa6d742f9594541242758d644c9408933be53d96e45d274d4a23ab05ea
 )
 
 package() {
@@ -168,9 +180,19 @@ package() {
   install -Dm644 koemaos-speech-dispatcher.conf "$pkgdir/usr/lib/systemd/user/speech-dispatcher.service.d/koemaos.conf"
   # The keyring's ssh agent leaves the address of another one alone
   install -Dm644 koemaos-gcr-ssh-agent.conf "$pkgdir/usr/lib/systemd/user/gcr-ssh-agent.socket.d/koemaos.conf"
+  # and forgets a saved passphrase that is wrong, where it would answer with it for ever (see the script); the
+  # generator puts the .conf in its service where it can work, and the last one is for us, at each update of gcr
+  install -Dm755 koemaos-ssh-askpass.sh "$pkgdir/usr/lib/koemaos/koemaos-ssh-askpass"
+  install -Dm644 koemaos-ssh-askpass.conf -t "$pkgdir/usr/lib/koemaos"
+  install -Dm755 koemaos-ssh-askpass-generator.sh "$pkgdir/usr/lib/systemd/user-generators/koemaos-ssh-askpass"
+  install -Dm755 koemaos-ssh-confere.sh "$pkgdir/usr/lib/koemaos/koemaos-ssh-confere"
   # The system sound comes back to a sound card another program gave back: one line added to
   # WirePlumber's ALSA monitor in place, after every upgrade of it (see the script for why and when)
   install -Dm644 koemaos-wireplumber.hook -t "$pkgdir/usr/share/libalpm/hooks"
+  install -Dm644 zzz-koemaos-sync.hook -t "$pkgdir/usr/share/libalpm/hooks"
+  # The emergency and the rescue mode open the root shell though the root account is locked
+  install -Dm644 koemaos-sulogin.conf "$pkgdir/usr/lib/systemd/system/emergency.service.d/koemaos-sulogin.conf"
+  install -Dm644 koemaos-sulogin.conf "$pkgdir/usr/lib/systemd/system/rescue.service.d/koemaos-sulogin.conf"
   install -Dm755 koemaos-wireplumber.sh "$pkgdir/usr/share/libalpm/scripts/koemaos-wireplumber"
   install -Dm644 69-koemaos-texttopdf.conf -t "$pkgdir/etc/fonts/conf.d"
 }

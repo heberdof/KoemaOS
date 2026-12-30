@@ -1,8 +1,8 @@
 # Maintainer: Koema Project
-# Builds koema-login from the KoemaDE release v0.6.0 (https://github.com/heberdof/KoemaDE); scripts/atualizar-somas.sh fills
+# Builds koema-login from the KoemaDE release v0.7.0 (https://github.com/heberdof/KoemaDE); scripts/atualizar-somas.sh fills
 # the checksum once the tag exists; scripts/build-package.sh koema-login runs it in an Arch container.
 pkgname=koema-login
-pkgver=0.6.0
+pkgver=0.7.0
 pkgrel=1
 pkgdesc="The KoemaOS login screen, a greetd greeter in GTK4 that Koema Comp hosts in its login mode"
 arch=(x86_64)
@@ -20,6 +20,13 @@ depends=(
   libgcc
   libxkbcommon
   pango
+  # makepkg turns each of these into the soname the programs link (libX.so=N-64): pacman then keeps a library
+  # with another soname from replacing it under them. Not held, as its package declares no soname: glibc
+  libgcc_s.so
+  libgio-2.0.so
+  libglib-2.0.so
+  libgobject-2.0.so
+  libgtk-4.so
 )
 # the Shell's library crate builds against these (not all end up linked)
 makedepends=(cargo gcr-4 gettext git gtk4-layer-shell libpulse libsoup3 polkit)
@@ -31,7 +38,7 @@ optdepends=(
 )
 # The KoemaDE release (a tag of https://github.com/heberdof/KoemaDE).
 source=("koema-$pkgver.tar.gz::https://github.com/heberdof/KoemaDE/archive/refs/tags/v$pkgver.tar.gz" login.toml)
-sha256sums=('11d730e93e43313837ca6520ed7187157cb888e5ddd342c95833d71a9af1d903'
+sha256sums=('99d195522b6f89ac22956ea0fe80a1b090be43ca89ada6893a385aa90ad9d586'
             '5b871eaa0c189c96366b3ac647de9d068585bcde730a231b5b50963a0f624610')
 
 prepare() {
@@ -66,4 +73,5 @@ package() {
   install -Dm644 target/locale/en/LC_MESSAGES/koema-login.mo -t "$pkgdir/usr/share/locale/en/LC_MESSAGES"
   install -Dm644 target/locale/es/LC_MESSAGES/koema-login.mo -t "$pkgdir/usr/share/locale/es/LC_MESSAGES"
   install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  "${KOEMA_REPO:-$startdir/../..}/scripts/conferir-bibliotecas.sh" "$pkgdir" "${depends[@]}"
 }

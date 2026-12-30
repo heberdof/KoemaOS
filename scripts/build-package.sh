@@ -114,9 +114,11 @@ while [ -n "$todo" ]; do
 done
 imports=
 [ -f "$repo_root/packaging/$name/modulos" ] && imports=$(cat "$repo_root/packaging/$name/modulos")
-# a privileged container only for the packages whose tests need a loop device
+# a privileged container only for the packages whose tests need a loop device; the modules of the running kernel are
+# there to be read: libblockdev refuses btrfs when it does not find the module's file
 set --
-[ -d "$repo_root/packaging/$name/testes/instalado" ] && set -- --privileged -v "$repo_root/packaging/$name/testes/instalado:/testes:ro"
+[ -d "$repo_root/packaging/$name/testes/instalado" ] && set -- --privileged -v "$repo_root/packaging/$name/testes/instalado:/testes:ro" \
+    -v "/lib/modules/$(uname -r):/usr/lib/modules/$(uname -r):ro"
 docker run --rm $cpuset "$@" -e PKG="/cache/pkg/$(basename "$pkg")" -e EXTRA="$extra" -e NAME="$name" -e IMPORTS="$imports" -e UID_GID="$(id -u):$(id -g)" \
     -v "$cache_dir/pkg:/cache/pkg:ro" -v "$cache_dir/pacman:/var/cache/pacman/pkg" \
     archlinux:base sh -ec '
@@ -140,6 +142,11 @@ docker run --rm $cpuset "$@" -e PKG="/cache/pkg/$(basename "$pkg")" -e EXTRA="$e
             echo "$out" | head -3; echo "--help exit code: $code"
             [ -n "$out" ] && [ "$code" -lt 126 ] || { echo "no --help from $bin" >&2; exit 1; }
         done
+        # the helpers our programs start are not run here, only looked at
+        for helper in $(pacman -Qlq "$(pacman -Qpq "$PKG")" | grep "^/usr/lib/koema/.*[^/]$"); do
+            echo "-- $helper"
+            ldd "$helper" | tee /dev/stderr | grep -q "not found" && { echo "MISSING LIBRARY: $helper" >&2; exit 1; }
+        done
         echo "$IMPORTS" | while IFS= read -r stmt; do
             [ -n "$stmt" ] || continue
             python -c "$stmt" || { echo "import failed: $stmt" >&2; exit 1; }
@@ -147,6 +154,10 @@ docker run --rm $cpuset "$@" -e PKG="/cache/pkg/$(basename "$pkg")" -e EXTRA="$e
         done
         if [ -d /testes ]; then
             echo "== tests of the installed package"
+            # what only the tests use: installed now, so that a dependency the package forgot has already shown
+            [ ! -f /testes/pacotes ] || pacman -S --noconfirm --needed $(cat /testes/pacotes)
+            # /dev has the loop nodes the host had when the container started, and the kernel hands out others
+            for n in $(seq 0 31); do [ -e /dev/loop$n ] || mknod /dev/loop$n b 7 $n; done
             cd /testes && python -m unittest discover -v -p "test_*.py"
         fi
         if [ "$NAME" = koemaos ]; then

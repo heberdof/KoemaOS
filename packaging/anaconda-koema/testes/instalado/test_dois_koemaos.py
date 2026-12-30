@@ -2,6 +2,7 @@
 # folder and firmware entry and does not write over the first, a KoemaOS whose disk is gone does not
 # hold its folder, the summary says the other one is kept, and the menu lists it.
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -473,6 +474,46 @@ class Summary(unittest.TestCase):
                 mock.patch.object(koemaos_efi, "mounted",
                                   side_effect=subprocess.CalledProcessError(32, "mount")):
             self.assertEqual(spoke._koemaos_efi("nvme0n1p1", []), ("koemaos", []))
+
+
+class MountedForAMoment(unittest.TestCase):
+    """The look into an EFI partition: its files are the boot loaders of every system of the computer."""
+
+    def commands(self, **scripts):
+        """Stand-ins for commands, found before the real ones."""
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        for name, script in scripts.items():
+            with open(os.path.join(folder, name), "w") as f:
+                f.write("#!/bin/sh\nfor top; do :; done\n" + script)
+            os.chmod(os.path.join(folder, name), 0o755)
+        return mock.patch.dict(os.environ, PATH=folder + ":" + os.environ["PATH"])
+
+    def test_a_failed_unmount_deletes_nothing(self):
+        # a folder that can be written stands for the partition: whatever is tried on it happens
+        fill = 'mkdir "$top/EFI"; echo loader > "$top/EFI/bootmgfw.efi"\n'
+        for mount, enters in ((fill, True), (fill + "exit 32\n", False)):
+            made = []
+            with self.subTest(enters=enters), self.commands(mount=mount, umount="exit 32\n"), \
+                    mock.patch.object(tempfile, "mkdtemp", side_effect=lambda *a, real=tempfile.mkdtemp, **k:
+                                      made.append(real(*a, **k)) or made[-1]):
+                if enters:
+                    with koemaos_efi.mounted("/dev/x") as directory:
+                        self.assertEqual(os.listdir(directory), ["EFI"])
+                else:
+                    with self.assertRaises(subprocess.CalledProcessError), koemaos_efi.mounted("/dev/x"):
+                        pass
+                self.addCleanup(shutil.rmtree, made[0], ignore_errors=True)
+                self.assertTrue(os.path.exists(made[0] + "/EFI/bootmgfw.efi"))
+
+    def test_it_leaves_no_folder_behind(self):
+        image = tempfile.NamedTemporaryFile()
+        self.addCleanup(image.close)
+        image.truncate(40 * 1024 ** 2)
+        subprocess.run(["mkfs.vfat", "-F", "32", image.name], check=True, capture_output=True)
+        with koemaos_efi.mounted(image.name) as directory:
+            self.assertTrue(os.path.ismount(directory))
+        self.assertFalse(os.path.exists(directory))
 
 
 if __name__ == "__main__":

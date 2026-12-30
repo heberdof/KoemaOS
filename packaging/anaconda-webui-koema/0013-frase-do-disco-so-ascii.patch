@@ -5,8 +5,8 @@
  msgstr "Criptografia"
  
 +#: src/components/storage/storage-configuration/DiskEncryption.jsx
-+msgid "Only letters without accents, digits and the common symbols: it is typed when the computer starts, before any keyboard is loaded."
-+msgstr "Só letras sem acento, números e símbolos comuns: ela é digitada quando o computador liga, antes de qualquer teclado ser carregado."
++msgid "Only letters without accents, digits and the common symbols: it is typed when the computer starts, on the keyboard shown above."
++msgstr "Só letras sem acento, números e símbolos comuns: ela é digitada quando o computador liga, com o teclado mostrado acima."
 +
  #: src/components/login/LoginPage.jsx:88
  msgid "Enter PIN"
@@ -40,7 +40,7 @@
 -    isError: false,
 -    text: () => _("The passphrase you have provided contains non-ASCII characters. You may not be able to switch between keyboard layouts when typing it."),
 +    isError: true,
-+    text: () => _("Only letters without accents, digits and the common symbols: it is typed when the computer starts, before any keyboard is loaded."),
++    text: () => _("Only letters without accents, digits and the common symbols: it is typed when the computer starts, on the keyboard shown above."),
  };
  
  const CheckDisksSpinner = (

@@ -1,8 +1,8 @@
 # Maintainer: Koema Project
-# Builds koema-painel from the KoemaDE release v0.6.0 (https://github.com/heberdof/KoemaDE); scripts/atualizar-somas.sh fills
+# Builds koema-painel from the KoemaDE release v0.7.0 (https://github.com/heberdof/KoemaDE); scripts/atualizar-somas.sh fills
 # the checksum once the tag exists; scripts/build-package.sh koema-painel runs it in an Arch container.
 pkgname=koema-painel
-pkgver=0.6.0
+pkgver=0.7.0
 pkgrel=1
 pkgdesc='The Painel de Configurações, the KoemaOS settings app'
 arch=(x86_64)
@@ -24,7 +24,26 @@ depends=(
   libxcrypt
   libxkbcommon
   pango
+  wayland
   xkeyboard-config
+  # makepkg turns each of these into the soname the programs link (libX.so=N-64): pacman then keeps a library
+  # with another soname from replacing it under them. Not held, as its package declares no soname: glibc
+  libcairo.so
+  libcrypt.so
+  libgcc_s.so
+  libgdk_pixbuf-2.0.so
+  libgio-2.0.so
+  libglib-2.0.so
+  libgobject-2.0.so
+  libgraphene-1.0.so
+  libgtk-4.so
+  libpango-1.0.so
+  libpangocairo-1.0.so
+  libpulse-mainloop-glib.so
+  libpulse.so
+  libsoup-3.0.so
+  libwayland-client.so
+  libxkbcommon.so
 )
 # the Shell's library crate, which the Painel uses, builds against these (not all end up linked)
 makedepends=(cargo gcr-4 gettext git gtk4-layer-shell libsoup3 polkit)
@@ -38,7 +57,7 @@ optdepends=(
 )
 # The KoemaDE release (a tag of https://github.com/heberdof/KoemaDE).
 source=("koema-$pkgver.tar.gz::https://github.com/heberdof/KoemaDE/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('11d730e93e43313837ca6520ed7187157cb888e5ddd342c95833d71a9af1d903')
+sha256sums=('99d195522b6f89ac22956ea0fe80a1b090be43ca89ada6893a385aa90ad9d586')
 
 prepare() {
   # the release tarball unpacks into KoemaDE-<version>; the steps below work in koema/
@@ -76,4 +95,5 @@ package() {
   install -Dm644 target/locale/en/LC_MESSAGES/koema-painel.mo -t "$pkgdir/usr/share/locale/en/LC_MESSAGES"
   install -Dm644 target/locale/es/LC_MESSAGES/koema-painel.mo -t "$pkgdir/usr/share/locale/es/LC_MESSAGES"
   install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  "${KOEMA_REPO:-$startdir/../..}/scripts/conferir-bibliotecas.sh" "$pkgdir" "${depends[@]}"
 }

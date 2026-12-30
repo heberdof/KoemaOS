@@ -7,12 +7,19 @@
 pkgname=python-xkbregistry
 _name=xkbregistry
 pkgver=1.5
-pkgrel=1
+pkgrel=2
 pkgdesc='Python bindings for libxkbregistry using cffi'
 arch=(x86_64)
 url='https://github.com/sde1000/python-xkbregistry'
 license=(MIT)
-depends=(python python-cffi libxkbcommon)
+depends=(
+  python
+  python-cffi
+  libxkbcommon
+  # makepkg turns each of these into the soname the programs link (libX.so=N-64): pacman then keeps a library
+  # with another soname from replacing it under them. Not held, as its package declares no soname: glibc
+  libxkbregistry.so
+)
 makedepends=(python-build python-installer python-setuptools python-wheel)
 source=("https://files.pythonhosted.org/packages/source/${_name::1}/$_name/$_name-$pkgver.tar.gz")
 sha256sums=('3a116c73ea381d12d08bdc39a6204cbde86e138a2b2b614c54259f0e20e8043f')
@@ -27,4 +34,5 @@ package() {
   cd "$_name-$pkgver"
   python -m installer --destdir="$pkgdir" dist/*.whl
   install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+  "${KOEMA_REPO:-$startdir/../..}/scripts/conferir-bibliotecas.sh" "$pkgdir" "${depends[@]}"
 }

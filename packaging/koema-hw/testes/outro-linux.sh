@@ -104,4 +104,29 @@ out=$(PATH="$t/bin:$PATH" KOEMA_OUTRO_LINUX_TESTE=1 sh "$script")
 [ -z "$out" ] || fail "no btrfs must print nothing: $out"
 [ "$(tr '\n' ' ' < "$t/called")" = "findmnt os-prober lsblk " ] || fail "the disks were not looked at"
 
+# the whole way with one btrfs, its mount a stand-in: mounted once, with nothing written to the other system
+# (a plain ro replays the log of a btrfs that was not shut down), and its entry is there
+fresh vizinho
+sv @ 'PRETTY_NAME=Neighbour'
+mkdir "$t/bin2" "$t/tmp"
+printf '#!/bin/sh\necho "/dev/sda5 btrfs"\n' > "$t/bin2/lsblk"
+printf '#!/bin/sh\necho %s\n' "$uuid" > "$t/bin2/blkid"
+printf '#!/bin/sh\necho "$*" >> "%s/mounts"\n[ ! -e "%s/refuse" ] || exit 32\nfor m; do :; done; cp -r "%s/@" "$m"\n' "$t" "$t" "$top" > "$t/bin2/mount"
+printf '#!/bin/sh\nfor m; do :; done; rm -rf "${m:?}/@"\n' > "$t/bin2/umount"
+chmod +x "$t/bin2/"*
+menu() { : > "$t/mounts"; TMPDIR=$t/tmp PATH="$t/bin2:$t/bin:$PATH" sh "$script" 2> "$t/said"; }
+out=$(menu)
+echo "$out" | grep -qF "menuentry 'Neighbour (on /dev/sda5, subvolume @)'" || fail "the neighbour is not listed: $out"
+[ "$(wc -l < "$t/mounts")" = 1 ] || fail "one mount expected: $(cat "$t/mounts")"
+grep -qE -- '-t btrfs -o ro,rescue=nologreplay,' "$t/mounts" || fail "this mount can write to the other system: $(cat "$t/mounts")"
+[ ! -s "$t/said" ] || fail "nothing to say when all goes well: $(cat "$t/said")"
+
+# refused: not listed, said in one line, never tried another way, and the menu is still made
+: > "$t/refuse"
+out=$(menu) || fail "a refused mount must not stop the menu"
+[ -z "$out" ] || fail "a refused mount must list nothing: $out"
+[ "$(wc -l < "$t/mounts")" = 1 ] || fail "tried another way: $(cat "$t/mounts")"
+[ "$(grep -c /dev/sda5 "$t/said")" = 1 ] && [ "$(wc -l < "$t/said")" = 1 ] || fail "one line expected: $(cat "$t/said")"
+[ -z "$(ls "$t/tmp")" ] || fail "a folder was left behind"
+
 echo "outro linux do grub: ok"

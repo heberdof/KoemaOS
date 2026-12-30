@@ -11,18 +11,19 @@ set -eu
 printf '%s\n' 'en_US.UTF-8 UTF-8' 'pt_BR.UTF-8 UTF-8' 'es_ES.UTF-8 UTF-8' 'es_MX.UTF-8 UTF-8' > /etc/locale.gen
 locale-gen
 echo 'LANG=pt_BR.UTF-8' > /etc/locale.conf
+# The text console: the kernel's own font has no "ã" and no "õ". The installer gives the installed system this one.
+echo 'FONT=eurlatgr' > /etc/vconsole.conf
+# The keyboard: the Brazilian one (br is the ABNT2) and the American one second, for the live session, its lock and its
+# login screen. The installer writes the installed system's own in the place of this line.
+echo 'XKB_DEFAULT_LAYOUT=br,us' >> /etc/environment
 
 # The live user: in wheel, empty password like the releng root (never a password in the repo).
 useradd -m -u 1000 -G wheel -s /bin/bash liveuser
 passwd -d liveuser
 
-# Automatic login into the Koema session: [initial_session] in the koemaos package's file (the file belongs to the package, so it is edited here and not laid over it).
-cat >> /etc/greetd/koemaos.toml <<'TOML'
-
-[initial_session]
-command = "/usr/bin/koema-comp --real-session"
-user = "liveuser"
-TOML
+# The live user goes in by itself, at the start and after each leave: greetd reads /etc/greetd/koemaos-ao-vivo.toml, and
+# not the koemaos package's file.
+chmod 755 /usr/local/bin/koemaos-ao-vivo-entrar
 
 # koemaos' presets (80-koemaos-*.preset) plus iso's 70-live.preset: pacman does not run preset-all.
 # It also switches off what releng enabled and is not in a preset (networkd, resolved, iwd, sshd...).
@@ -66,5 +67,20 @@ grep -A1 -x '\[multilib\]' "$conf" | tail -n 1 | grep -qx 'SigLevel = Required D
 grep -A2 -x '\[multilib\]' "$conf" | tail -n 1 | grep -qx 'Include = /etc/pacman.d/mirrorlist'
 # multilib: end
 
+# The password window knows the keyring's ssh agent by this path (SSH_AGENT, crates/koema-shell/src/prompter.rs)
+# and asks for its password in the session's language; if gcr-4 moved it, the window is in English, and the build
+# goes on.
+[ -x /usr/lib/gcr-ssh-agent ] \
+    || echo "koemaos: there is no /usr/lib/gcr-ssh-agent; the password window of ssh is left as it is, in English"
+# It also knows the two questions of ssh-add (SSH_ADD_ASKS, in the same file): with other words, the window would
+# show them whole, in English, and say nothing of a wrong password.
+for asks in 'Enter passphrase for %s%s: ' 'Bad passphrase, try again for %s%s: '; do
+    grep -aqF "$asks" /usr/bin/ssh-add \
+        || echo "koemaos: /usr/bin/ssh-add no longer says '$asks'; the password window of ssh is left as it is, in English"
+done
+
 # foot's launchers "Foot Client" and "Foot Server" are hidden by the pacman hook of koemaos-aplicativos,
 # here and on the installed system, again after every upgrade of foot.
+
+# What the package that forgets a wrong ssh passphrase leans on in gcr: it says what changed, and the build goes on.
+[ ! -x /usr/lib/koemaos/koemaos-ssh-confere ] || /usr/lib/koemaos/koemaos-ssh-confere

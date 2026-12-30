@@ -12,7 +12,7 @@ Exit 0 only if every step and every check passed.
 
 How it drives the guest: keys and pointer through QMP (scripts/vm-dirigir.py), pictures through QMP
 screendump, read with tesseract (OCR) on the host. Nothing is installed on the host, the guest has no
-network (-nic user,restrict=on) and nothing is downloaded. The page is NOT touched from inside the
+network card (-nic none) and nothing is downloaded. The page is NOT touched from inside the
 browser: the window is the one the "Install" shortcut opens, started by the same command.
 The account form rewrites the user name from the full name while it is typed: every field is cleared
 first (ctrl+a, backspace), typed one key at a time, and read back from a picture (the passwords are shown

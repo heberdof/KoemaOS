@@ -1,8 +1,8 @@
 # Maintainer: Koema Project
-# Builds Koema Comp and koemactl from the KoemaDE release v0.6.0 (https://github.com/heberdof/KoemaDE); scripts/atualizar-somas.sh fills
+# Builds Koema Comp and koemactl from the KoemaDE release v0.7.0 (https://github.com/heberdof/KoemaDE); scripts/atualizar-somas.sh fills
 # the checksum once the tag exists; scripts/build-package.sh koema-comp runs it in an Arch container.
 pkgname=koema-comp
-pkgver=0.6.0
+pkgver=0.7.0
 pkgrel=1
 pkgdesc='Koema Comp, the Koema Wayland window manager, and koemactl, its command line'
 arch=(x86_64)
@@ -19,9 +19,6 @@ depends=(
   glib2
   glibc
   libdisplay-info
-  # makepkg turns this into the soname the binary links (libdisplay-info.so=N-64): pacman then keeps a library
-  # with another soname from replacing it under the compositor
-  libdisplay-info.so
   libinput
   libxkbcommon
   mesa
@@ -30,6 +27,21 @@ depends=(
   systemd
   systemd-libs
   xorg-xwayland
+  # makepkg turns each of these into the soname the programs link (libX.so=N-64): pacman then keeps a library
+  # with another soname from replacing it under them. Not held, as their packages declare no soname: glibc and
+  # mesa (libgbm.so)
+  libcairo.so
+  libdisplay-info.so
+  libgcc_s.so
+  libgio-2.0.so
+  libglib-2.0.so
+  libgobject-2.0.so
+  libinput.so
+  libpango-1.0.so
+  libpangocairo-1.0.so
+  libseat.so
+  libudev.so
+  libxkbcommon.so
 )
 makedepends=(cargo gettext git)
 # koemawm is the name of before: pacman and PackageKit change one for the other in an update.
@@ -44,7 +56,7 @@ optdepends=(
 )
 # The KoemaDE release (a tag of https://github.com/heberdof/KoemaDE).
 source=("koema-$pkgver.tar.gz::https://github.com/heberdof/KoemaDE/archive/refs/tags/v$pkgver.tar.gz" koema.desktop koema-session.target)
-sha256sums=('11d730e93e43313837ca6520ed7187157cb888e5ddd342c95833d71a9af1d903'
+sha256sums=('99d195522b6f89ac22956ea0fe80a1b090be43ca89ada6893a385aa90ad9d586'
             'c5727830bdbe0cacaebca44e8190f9a889e3c20280b6f6bb8b4afbefcca07727'
             '30381c49e1c42059cca0c5bfa35d412426807f8ca50d5f2672a9367d414c01ed')
 
@@ -82,4 +94,5 @@ package() {
   install -Dm644 target/locale/en/LC_MESSAGES/koema-comp.mo -t "$pkgdir/usr/share/locale/en/LC_MESSAGES"
   install -Dm644 target/locale/es/LC_MESSAGES/koema-comp.mo -t "$pkgdir/usr/share/locale/es/LC_MESSAGES"
   install -Dm644 LICENSE LICENSES/MIT-smithay.txt -t "$pkgdir/usr/share/licenses/$pkgname"
+  "${KOEMA_REPO:-$startdir/../..}/scripts/conferir-bibliotecas.sh" "$pkgdir" "${depends[@]}"
 }

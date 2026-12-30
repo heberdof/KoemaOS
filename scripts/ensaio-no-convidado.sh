@@ -71,6 +71,8 @@ mapfile -t nossos < <(pacman -Qq $(awk '{print $2}' "$S/repo.txt") 2>/dev/null)
 pacman -Qi "${nossos[@]}" | awk -F ' *: ' '$1 == "Name" {n = $2} $1 == "Version" {v = $2 } $1 ~ /^Validated/ {print n, v, $2}' > "$S/pacotes.txt"
 pacman -Qlq "${nossos[@]}" | grep '^/usr/share/libalpm/hooks/.*\.hook$' > "$S/ganchos.txt"
 pacman -Qlq "${nossos[@]}" | grep '^/usr/bin/.' | while read -r f; do ldd "$f" 2>/dev/null | grep 'not found' | sed "s|^|$f: |"; done > "$S/bibliotecas.txt"
+# what the package leans on in gcr, if an update changed it: a note, not a failure
+[ ! -x /usr/lib/koemaos/koemaos-ssh-confere ] || /usr/lib/koemaos/koemaos-ssh-confere > "$S/ssh.txt"
 echo "faltam=$(wc -l < "$S/bibliotecas.txt")" >> "$S/depois.txt"
 
 # /boot, before the restart

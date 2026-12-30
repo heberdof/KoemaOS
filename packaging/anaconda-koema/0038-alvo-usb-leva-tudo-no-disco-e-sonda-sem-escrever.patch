@@ -1,4 +1,4 @@
-Koema (GPL-3.0-or-later): A USB target disk (the bus, not the removable flag) holds the whole system: its own EFI partition (no other disk's is borrowed), GRUB at the removable path with no firmware entry (grub-install --removable --no-nvram), no os-prober; the disk screen marks it "USB" and the plan summary says what that means. And opening the installer writes to no disk: no mount to look for installed systems (a read-only mount replays a dirty ext4 journal), btrfs volumes listed from a read-only mount, the ext minimum size (resize2fs -P) not probed.
+Koema (GPL-3.0-or-later): A USB target disk (the bus, not the removable flag) holds the whole system: its own EFI partition (no other disk's is borrowed), GRUB at the removable path with no firmware entry (grub-install --removable --no-nvram), no os-prober; the disk screen marks it "USB" and the plan summary says what that means. And opening the installer writes to no disk: Anaconda's own search for installed systems is off (its read-only mount replays a dirty ext4 journal; the patch about the clock looks for another Linux without a write), btrfs volumes listed, and kept file systems looked into, from a read-only mount that does not replay the log, the ext minimum size (resize2fs -P) not probed.
 
 diff --git a/pyanaconda/modules/storage/bootloader/efi.py b/pyanaconda/modules/storage/bootloader/efi.py
 index 79d00fe..86c6dda 100644
@@ -60,9 +60,9 @@ index 23f21f0..16ddd67 100644
      :param devicetree: a device tree to find existing installations in
      :return: roots of all found installations
      """
-+    # Koema: not looked for. Nothing of KoemaOS uses the roots, and finding them mounts every Linux file
++    # Koema: not looked for here. Nothing of KoemaOS uses the roots, and this search mounts every Linux file
 +    # system of every disk (read-only, but a read-only mount replays the journal of a dirty ext4), which
-+    # writes to disks the person has not chosen, before the question "Continue?"
++    # writes to disks the person has not chosen, before the question "Continue?" (has_linux_in_utc does not write)
 +    return []
 +
      try:
@@ -72,11 +72,12 @@ diff --git a/pyanaconda/modules/storage/initialization.py b/pyanaconda/modules/s
 index b1e6b34..f7bcfe1 100644
 --- a/pyanaconda/modules/storage/initialization.py
 +++ b/pyanaconda/modules/storage/initialization.py
-@@ -15,11 +15,16 @@
+@@ -15,11 +15,18 @@
  # License and may only be used or replicated with the express permission of
  # Red Hat, Inc.
  #
 +import functools
++from contextlib import contextmanager
 +
  from blivet import arch, blockdev, udev
  from blivet import util as blivet_util
@@ -85,14 +86,33 @@ index b1e6b34..f7bcfe1 100644
 +from blivet.errors import FSError
  from blivet.flags import flags as blivet_flags
  from blivet.formats import get_device_format_class
++from blivet.formats.fs import FS
 +from blivet.tasks import fsminsize
  from blivet.static_data import luks_data
  
  from pyanaconda.anaconda_loggers import get_module_logger
-@@ -32,6 +37,37 @@ __all__ = ["enable_installer_mode"]
+@@ -32,6 +39,74 @@
  log = get_module_logger(__name__)
  
  
++# Koema: a read-only mount still writes to a file system that was not shut down: it replays the journal. These options
++# leave it out. Through a loop device, read-only too, the kernel itself refuses every other write (ext4 also cleans up
++# deleted files); not for btrfs, which would know the same volume by two devices, and writes nothing without the replay.
++_NO_REPLAY = {
++    "btrfs": "rescue=nologreplay",
++    "ext3": "loop,noload",
++    "ext4": "loop,noload",
++    "xfs": "loop,norecovery",
++    "f2fs": "loop,norecovery",
++}
++
++
++def _reading_options(fmt):
++    """Koema: the mount options of a format, to read it without a write."""
++    options = [o for o in (fmt.mountopts or "").split(",") if o not in ("", "ro")]
++    return ",".join(options + [_NO_REPLAY.get(fmt.type, "loop")])
++
++
 +def _read_only(method):
 +    """Koema: run a method of a btrfs volume that only reads with its temporary mounts read-only.
 +
@@ -107,13 +127,32 @@ index b1e6b34..f7bcfe1 100644
 +        formats = {id(f): f for f in (self.format, getattr(self, "original_format", None))
 +                   if hasattr(f, "mountopts")}.values()
 +        saved = [(f, f.mountopts) for f in formats]
-+        for f, options in saved:
-+            f.mountopts = ",".join(o for o in (options, "ro") if o)
++        for f, _options in saved:
++            f.mountopts = _reading_options(f) + ",ro"
 +        try:
 +            return method(self, *args, **kwargs)
 +        finally:
 +            for f, options in saved:
 +                f.mountopts = options
++
++    wrapper.koema_read_only = True
++    return wrapper
++
++
++def _without_replay(temp_mount):
++    """Koema: blivet looks into a file system the person wants to keep (is it empty?) before she says yes."""
++    if getattr(temp_mount, "koema_read_only", False):
++        return temp_mount
++
++    @contextmanager
++    def wrapper(self):
++        saved = self.mountopts
++        self.mountopts = _reading_options(self)  # blivet adds ro
++        try:
++            with temp_mount(self) as mountpoint:
++                yield mountpoint
++        finally:
++            self.mountopts = saved
 +
 +    wrapper.koema_read_only = True
 +    return wrapper
@@ -127,7 +166,7 @@ index b1e6b34..f7bcfe1 100644
  def enable_installer_mode():
      """Configure Blivet for use by Anaconda."""
      blivet_util.program_log_lock = program_log_lock
-@@ -48,6 +84,13 @@ def enable_installer_mode():
+@@ -48,6 +123,14 @@
          blivet_flags.lvm_metadata_backup = False
          blivet_flags.lvm_devices_file = False
  
@@ -137,12 +176,11 @@ index b1e6b34..f7bcfe1 100644
 +    fsminsize.Ext2FSMinSize.do_task = _no_ext_min_size
 +    BTRFSVolumeDevice.list_subvolumes = _read_only(BTRFSVolumeDevice.list_subvolumes)
 +    BTRFSVolumeDevice._get_default_subvolume_id = _read_only(BTRFSVolumeDevice._get_default_subvolume_id)
++    FS._do_temp_mount = _without_replay(FS._do_temp_mount)
 +
      # Set the flags.
      blivet_flags.auto_dev_updates = True
      blivet_flags.selinux_reset_fcon = True
-diff --git a/pyanaconda/ui/lib/esp.py b/pyanaconda/ui/lib/esp.py
-index d97764b..b6aac51 100644
 --- a/pyanaconda/ui/lib/esp.py
 +++ b/pyanaconda/ui/lib/esp.py
 @@ -37,7 +37,7 @@ def find_other_esp(disks, targets):

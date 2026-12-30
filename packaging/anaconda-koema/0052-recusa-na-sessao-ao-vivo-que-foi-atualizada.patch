@@ -1,0 +1,45 @@
+--- a/anaconda.py
++++ b/anaconda.py
+@@ -26,8 +26,10 @@
+ import atexit
+ import os
+ from pathlib import Path
++import shutil
+ import signal
+ import sys
++import textwrap
+ import time
+ 
+ import pid
+@@ -258,6 +260,16 @@
+         util.ipmi_report(constants.IPMI_ABORTED)
+         sys.exit(1)
+ 
++    # Koema: without the modules of its kernel a live session cannot make the file systems. Status 5 tells
++    # who started the installer that the reason was already said
++    if startup_utils.live_session_was_updated():
++        log.error("No modules for the running kernel %s: the live session was updated.", os.uname().release)
++        message = _("This live session was updated after it started, and the installer can no longer prepare the disk. "
++                    "Nothing was changed. Restart the computer from the installation image and open the installer again.")
++        print("\n" + textwrap.fill(message, shutil.get_terminal_size().columns), flush=True)
++        util.ipmi_report(constants.IPMI_ABORTED)
++        sys.exit(5)
++
+     if (opts.images or opts.dirinstall) and opts.liveinst:
+         stdout_log.error("--liveinst cannot be used with --images or --dirinstall")
+         util.ipmi_report(constants.IPMI_ABORTED)
+--- a/pyanaconda/startup_utils.py
++++ b/pyanaconda/startup_utils.py
+@@ -876,3 +876,12 @@
+     locale = setup_locale(locale, localization_module, text_mode=is_console)
+     # pylint: disable=environment-modify
+     os.environ["LANG"] = locale
++
++
++def live_session_was_updated(live="/run/archiso", modules="/usr/lib/modules"):
++    """Koema: did an update of the live session take away the modules of the kernel that is running?
++
++    :return: True or False
++    """
++    # the file and not the folder: a module of another package keeps the folder
++    return os.path.isdir(live) and not os.path.exists(os.path.join(modules, os.uname().release, "modules.order"))

@@ -1,10 +1,10 @@
 # Maintainer: Koema Project
-# Builds koema-lock from the KoemaDE release v0.6.0 (https://github.com/heberdof/KoemaDE); scripts/atualizar-somas.sh fills
+# Builds koema-lock from the KoemaDE release v0.7.0 (https://github.com/heberdof/KoemaDE); scripts/atualizar-somas.sh fills
 # the checksum once the tag exists; scripts/build-package.sh koema-lock runs it in an Arch container.
 # Its own package, like koema-login: the binary links GTK4 and gtk4-layer-shell, which koema-comp does not
 # (koema-comp only finds it beside itself or in PATH), and the PAM service file travels with it.
 pkgname=koema-lock
-pkgver=0.6.0
+pkgver=0.7.0
 pkgrel=1
 pkgdesc="The KoemaOS lock screen: an ext-session-lock client in GTK4 that asks PAM for the password of the user"
 arch=(x86_64)
@@ -26,6 +26,15 @@ depends=(
   pam
   pango
   wayland
+  # makepkg turns each of these into the soname the programs link (libX.so=N-64): pacman then keeps a library
+  # with another soname from replacing it under them. Not held, as their packages declare no soname: glibc and
+  # gtk4-layer-shell
+  libgcc_s.so
+  libgio-2.0.so
+  libglib-2.0.so
+  libgobject-2.0.so
+  libgtk-4.so
+  libpam.so
 )
 # the Shell's library crate builds against these (not all end up linked)
 makedepends=(cargo gcr-4 gettext git libpulse libsoup3 polkit)
@@ -33,12 +42,12 @@ makedepends=(cargo gcr-4 gettext git libpulse libsoup3 polkit)
 options=(!debug)
 optdepends=(
   'koema-comp: starts this screen when the session locks (Super+Esc, idleness, suspend)'
-  'accountsservice: the photo and the name of the account on the screen'
+  'accountsservice: the photo and the name of the account on the screen, and whether it has no password (then Enter alone unlocks)'
 )
 # the PAM file goes in /usr/lib/pam.d (Arch's pam reads it after /etc/pam.d, so an administrator's
 # /etc/pam.d/koema-lock wins); koema-comp and koema-lock accept either place
 source=("koema-$pkgver.tar.gz::https://github.com/heberdof/KoemaDE/archive/refs/tags/v$pkgver.tar.gz" koema-lock.pam)
-sha256sums=('11d730e93e43313837ca6520ed7187157cb888e5ddd342c95833d71a9af1d903'
+sha256sums=('99d195522b6f89ac22956ea0fe80a1b090be43ca89ada6893a385aa90ad9d586'
             '192d8e60a53d7cfa0d3355642eb78c0d7e1e0a2b0af0bb2548ebe93a9a404ebf')
 
 prepare() {
@@ -72,4 +81,5 @@ package() {
   install -Dm644 target/locale/en/LC_MESSAGES/koema-lock.mo -t "$pkgdir/usr/share/locale/en/LC_MESSAGES"
   install -Dm644 target/locale/es/LC_MESSAGES/koema-lock.mo -t "$pkgdir/usr/share/locale/es/LC_MESSAGES"
   install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  "${KOEMA_REPO:-$startdir/../..}/scripts/conferir-bibliotecas.sh" "$pkgdir" "${depends[@]}"
 }

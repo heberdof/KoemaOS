@@ -3,7 +3,7 @@
 # repository of its own, not KoemaDE's; scripts/build-package.sh koema-revela runs it in an Arch container.
 pkgname=koema-revela
 pkgver=0.6.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Revela, the photo editor of KoemaOS, with RAW development'
 arch=(x86_64)
 url='https://github.com/heberdof/Revela'
@@ -24,6 +24,18 @@ depends=(
   libheif
   pango
   vulkan-icd-loader
+  # makepkg turns each of these into the soname the programs link (libX.so=N-64): pacman then keeps a library
+  # with another soname from replacing it under them. Not held, as its package declares no soname: glibc
+  libcairo.so
+  libgcc_s.so
+  libgio-2.0.so
+  libglib-2.0.so
+  libgobject-2.0.so
+  libgraphene-1.0.so
+  libgtk-4.so
+  libheif.so
+  liblcms2.so
+  libpango-1.0.so
 )
 makedepends=(cargo gettext)
 optdepends=(
@@ -108,4 +120,5 @@ package() {
   flashraw=$(sed -n '/^name = "flashraw"$/{n;s/^version = "\(.*\)"$/\1/p}' Cargo.lock)
   install -Dm644 "${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/"flashraw-$flashraw"/LICENSE-{MIT,APACHE} \
     -t "$pkgdir/usr/share/licenses/$pkgname/flashraw"
+  "${KOEMA_REPO:-$startdir/../..}/scripts/conferir-bibliotecas.sh" "$pkgdir" "${depends[@]}"
 }

@@ -3,13 +3,109 @@
 #   koemaos-instalar            the graphical installer (the Web UI of Anaconda, in a window of its own);
 #                               if the page does not come up, the text one in a terminal window, saying why
 #   koemaos-instalar --texto    the text installer, in the terminal it runs in
+#   koemaos-instalar --janela-texto    the same, in a terminal window of its own (the shortcut of the text one)
 # The graphical one starts the way Fedora's liveinst does: the web service, the window and the installer
 # together (the window waits for the installer's configuration, see webui-desktop). The installer is asked
 # for the graphical interface by name: with console= on the kernel line it would start the text one.
+# shellcheck disable=SC2059 # the sentences with a %s are ours, in the table below
 set -u
 
 SELF=/usr/local/bin/koemaos-instalar
-export LANG=pt_BR.UTF-8
+# the installer opens in the language of the session, if it is one the image is made with
+# (customize_airootfs.sh; /etc/locale.gen grows when another is picked); in Portuguese if not
+case "${LANG:-}" in
+    pt_BR.UTF-8 | en_US.UTF-8 | es_ES.UTF-8 | es_MX.UTF-8) ;;
+    *) export LANG=pt_BR.UTF-8 ;;
+esac
+# the installer goes by these before LANG, and does not take every value they may have
+unset LANGUAGE LC_ALL LC_MESSAGES
+
+# Every sentence the shortcut says, in the three languages of the image (%s: the reason, or the status). A new one
+# goes in the three: the test compares them
+case "$LANG" in
+    en_*)
+        diz_nome="Install KoemaOS"
+        diz_abrindo="Opening the installer…"
+        diz_abrindo_corpo="The window opens in a few seconds."
+        diz_aberto="The installer is already open"
+        diz_aberto_corpo="Use the window that is already open."
+        diz_falhou="The installer could not be opened"
+        diz_falhou_corpo="%s. Run koemaos-instalar --texto in a terminal."
+        diz_erro="The installer ended with an error"
+        diz_erro_corpo="Code %s. The log is in /tmp/anaconda.log."
+        diz_titulo="Install KoemaOS (text mode)"
+        diz_trocou="The graphical installer could not be opened: %s. Opening the text installer."
+        diz_espere="The installer is already open: use its window, or close it before opening this one."
+        diz_terminada="Installation finished: restart the computer and remove the flash drive."
+        diz_nada="Nothing was installed."
+        diz_parou="The installer ended with an error (code %s). See the message above."
+        diz_enter="Press Enter to close this window."
+        diz_sem_pagina="the installer's page is not installed"
+        diz_sem_abridor="the program that opens the window is not installed"
+        diz_sem_firefox="Firefox is not installed"
+        diz_servico_parado="the service of the installer's page did not start"
+        diz_servico_mudo="the service of the installer's page did not answer"
+        diz_sem_janela="the installer's window did not open"
+        diz_nao_iniciou="the installer did not start"
+        diz_demorou="the installer was not ready in 5 minutes"
+        diz_uso="usage: koemaos-instalar [--texto]"
+        ;;
+    es_*)
+        diz_nome="Instalar KoemaOS"
+        diz_abrindo="Abriendo el instalador…"
+        diz_abrindo_corpo="La ventana se abre en unos segundos."
+        diz_aberto="El instalador ya está abierto"
+        diz_aberto_corpo="Usa la ventana que ya está abierta."
+        diz_falhou="No se pudo abrir el instalador"
+        diz_falhou_corpo="%s. Ejecuta koemaos-instalar --texto en una terminal."
+        diz_erro="El instalador terminó con un error"
+        diz_erro_corpo="Código %s. El registro está en /tmp/anaconda.log."
+        diz_titulo="Instalar KoemaOS (modo texto)"
+        diz_trocou="No se pudo abrir el instalador gráfico: %s. Abriendo el instalador de texto."
+        diz_espere="El instalador ya está abierto: usa su ventana, o ciérralo antes de abrir este."
+        diz_terminada="Instalación terminada: reinicia el equipo y retira la memoria USB."
+        diz_nada="No se instaló nada."
+        diz_parou="El instalador terminó con un error (código %s). Mira el mensaje de arriba."
+        diz_enter="Presiona Enter para cerrar esta ventana."
+        diz_sem_pagina="la página del instalador no está instalada"
+        diz_sem_abridor="el programa que abre la ventana no está instalado"
+        diz_sem_firefox="Firefox no está instalado"
+        diz_servico_parado="el servicio de la página del instalador no se inició"
+        diz_servico_mudo="el servicio de la página del instalador no respondió"
+        diz_sem_janela="la ventana del instalador no se abrió"
+        diz_nao_iniciou="el instalador no llegó a iniciarse"
+        diz_demorou="el instalador no estuvo listo en 5 minutos"
+        diz_uso="uso: koemaos-instalar [--texto]"
+        ;;
+    *)
+        diz_nome="Instalar o KoemaOS"
+        diz_abrindo="Abrindo o instalador…"
+        diz_abrindo_corpo="A janela abre em alguns segundos."
+        diz_aberto="O instalador já está aberto"
+        diz_aberto_corpo="Use a janela que já foi aberta."
+        diz_falhou="Não foi possível abrir o instalador"
+        diz_falhou_corpo="%s. Rode koemaos-instalar --texto num terminal."
+        diz_erro="O instalador terminou com erro"
+        diz_erro_corpo="Código %s. O registro está em /tmp/anaconda.log."
+        diz_titulo="Instalar o KoemaOS (modo texto)"
+        diz_trocou="Não foi possível abrir o instalador gráfico: %s. Abrindo o instalador de texto."
+        diz_espere="O instalador já está aberto: use a janela dele, ou feche-o antes de abrir este."
+        diz_terminada="Instalação terminada: reinicie o computador e tire o pendrive."
+        diz_nada="Nada foi instalado."
+        diz_parou="O instalador terminou com erro (código %s). Veja a mensagem acima."
+        diz_enter="Tecle Enter para fechar esta janela."
+        diz_sem_pagina="a página do instalador não está instalada"
+        diz_sem_abridor="o programa que abre a janela não está instalado"
+        diz_sem_firefox="o Firefox não está instalado"
+        diz_servico_parado="o serviço da página do instalador não iniciou"
+        diz_servico_mudo="o serviço da página do instalador não respondeu"
+        diz_sem_janela="a janela do instalador não abriu"
+        diz_nao_iniciou="o instalador não chegou a iniciar"
+        diz_demorou="o instalador não ficou pronto em 5 minutos"
+        diz_uso="uso: koemaos-instalar [--texto]"
+        ;;
+esac
+
 SUDO=sudo
 [ "$(id -u)" -ne 0 ] || SUDO=
 
@@ -21,7 +117,7 @@ ha_instalador() {
 # a message on the screen of the session (the notification service of the Koema Shell); prints its number
 avisar() {
     gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications \
-        --method org.freedesktop.Notifications.Notify "Instalar o KoemaOS" 0 koemaos-instalar "$1" "$2" '[]' '{}' "${3:-10000}" \
+        --method org.freedesktop.Notifications.Notify "$diz_nome" 0 koemaos-instalar "$1" "$2" '[]' '{}' "${3:-10000}" \
         2> /dev/null | sed -n 's/^(uint32 \([0-9]*\),).*/\1/p'
 }
 
@@ -43,13 +139,13 @@ no_registro() {
 texto() {
     local rc aberto comecou terminou
     if ha_instalador; then
-        echo "O instalador já está aberto: use a janela dele, ou feche-o antes de abrir este."
-        printf 'Tecle Enter para fechar esta janela. '
+        echo "$diz_espere"
+        printf '%s ' "$diz_enter"
         read -r _
         return 0
     fi
     if [ "${1:-}" = --motivo ] && [ -n "${2:-}" ]; then
-        echo "Não foi possível abrir o instalador gráfico: $2. Abrindo o instalador de texto."
+        printf "$diz_trocou\n" "$2"
         echo
     fi
     $SUDO "$SELF" --limpar-fonte
@@ -64,21 +160,23 @@ texto() {
     echo
     if [ "$rc" -eq 0 ]; then
         if [ "$(no_registro 'The installation has finished')" -gt "$terminou" ]; then
-            echo "Instalação terminada: reinicie o computador e tire o pendrive."
+            echo "$diz_terminada"
         # only if the log has this run from its first line: one that was lost or cut says nothing
         elif [ "$(no_registro 'anaconda called with cmdline')" -gt "$aberto" ] \
             && [ "$(no_registro 'The installation has started')" -eq "$comecou" ]; then
-            echo "Nada foi instalado."
+            echo "$diz_nada"
         fi
-    else
-        echo "O instalador terminou com erro (código $rc). Veja a mensagem acima."
+    # 5: the installer has just said why it does not start
+    elif [ "$rc" -ne 5 ]; then
+        printf "$diz_parou\n" "$rc"
     fi
-    printf 'Tecle Enter para fechar esta janela. '
+    printf '%s ' "$diz_enter"
     read -r _
 }
 
 # --grafico-raiz (root, started by the shortcut through sudo): exit 0 when the installer ran and ended, 3 when
 # the page did not come up (the reason, one sentence, in /run/anaconda/motivo), the installer's status otherwise
+# (5: the installer refuses a live session that was updated; it says why itself, in the text window)
 wd=
 an=
 # What the installer before left mounted, or the next one would stop: the installation source (the live image),
@@ -129,15 +227,15 @@ grafico_raiz() {
     trap 'exit 143' INT TERM HUP
 
     # the pieces and the web service first, before the installer starts: nothing to undo if they fail
-    [ -f /usr/share/cockpit/anaconda-webui/index.html ] || falha "a página do instalador não está instalada"
-    [ -x /usr/libexec/anaconda/webui-desktop ] || falha "o programa que abre a janela não está instalado"
-    command -v firefox > /dev/null || falha "o Firefox não está instalado"
-    systemctl start webui-cockpit-ws || falha "o serviço da página do instalador não iniciou"
+    [ -f /usr/share/cockpit/anaconda-webui/index.html ] || falha "$diz_sem_pagina"
+    [ -x /usr/libexec/anaconda/webui-desktop ] || falha "$diz_sem_abridor"
+    command -v firefox > /dev/null || falha "$diz_sem_firefox"
+    systemctl start webui-cockpit-ws || falha "$diz_servico_parado"
     for _ in $(seq 30); do
         (exec 3<> /dev/tcp/127.0.0.1/80) 2> /dev/null && break
         sleep 0.5
     done
-    (exec 3<> /dev/tcp/127.0.0.1/80) 2> /dev/null || falha "o serviço da página do instalador não respondeu"
+    (exec 3<> /dev/tcp/127.0.0.1/80) 2> /dev/null || falha "$diz_servico_mudo"
 
     # the window and the installer together; Anaconda reads the pid of the window to know when it closes
     /usr/libexec/anaconda/webui-desktop > /tmp/webui-desktop.log 2>&1 &
@@ -150,12 +248,27 @@ grafico_raiz() {
     # running out is a failure the text installer can still answer
     limite=$((SECONDS + 300))
     until [ -e /run/anaconda/backend_ready ]; do
-        kill -0 "$wd" 2> /dev/null || falha "a janela do instalador não abriu"
-        kill -0 "$an" 2> /dev/null || falha "o instalador não chegou a iniciar"
-        [ "$SECONDS" -lt "$limite" ] || falha "o instalador não ficou pronto em 5 minutos"
+        kill -0 "$wd" 2> /dev/null || falha "$diz_sem_janela"
+        if ! kill -0 "$an" 2> /dev/null; then
+            wait "$an"
+            if [ "$?" -eq 5 ]; then
+                # what it said, after its first blank line, for when there is no terminal to say it in
+                sed '1,/^$/d' /tmp/anaconda-run.log | tr '\n' ' ' > /run/anaconda/motivo
+                exit 5
+            fi
+            falha "$diz_nao_iniciou"
+        fi
+        [ "$SECONDS" -lt "$limite" ] || falha "$diz_demorou"
         sleep 0.5
     done
     wait "$an"
+}
+
+# --texto in a window of its own
+janela_texto() {
+    exec foot --app-id=koemaos-instalar-texto --title="$diz_titulo" \
+        --font=monospace:size=12 --window-size-chars=100x32 \
+        -e "$SELF" --texto "$@"
 }
 
 grafico() {
@@ -163,10 +276,10 @@ grafico() {
     # a second click before the window shows must not start a second installer
     exec 8> "${XDG_RUNTIME_DIR:-/tmp}/koemaos-instalar.lock"
     if ! flock -n 8 || ha_instalador; then
-        avisar "O instalador já está aberto" "Use a janela que já foi aberta." > /dev/null
+        avisar "$diz_aberto" "$diz_aberto_corpo" > /dev/null
         return 0
     fi
-    aviso=$(avisar "Abrindo o instalador…" "A janela abre em alguns segundos." 60000)
+    aviso=$(avisar "$diz_abrindo" "$diz_abrindo_corpo" 60000)
 
     $SUDO "$SELF" --grafico-raiz &
     pid=$!
@@ -179,16 +292,18 @@ grafico() {
 
     case "$rc" in
         0) ;;
-        3)
-            if command -v foot > /dev/null; then
-                exec foot --app-id=koemaos-instalar-texto --title="Instalar o KoemaOS (modo texto)" \
-                    --font=monospace:size=12 --window-size-chars=100x32 \
-                    -e "$SELF" --texto --motivo "$(cat /run/anaconda/motivo 2> /dev/null)"
+        3 | 5)
+            # 5: the text installer says why by itself
+            [ "$rc" -eq 5 ] || set -- --motivo "$(cat /run/anaconda/motivo 2> /dev/null)"
+            if command -v foot > /dev/null; then janela_texto "$@"; fi
+            if [ "$rc" -eq 5 ]; then
+                avisar "$diz_falhou" "$(cat /run/anaconda/motivo 2> /dev/null)" 0 > /dev/null
+                return
             fi
-            avisar "Não foi possível abrir o instalador" "$(cat /run/anaconda/motivo 2> /dev/null). Rode koemaos-instalar --texto num terminal." 0 > /dev/null
+            avisar "$diz_falhou" "$(printf "$diz_falhou_corpo" "$(cat /run/anaconda/motivo 2> /dev/null)")" 0 > /dev/null
             ;;
         *)
-            avisar "O instalador terminou com erro" "Código $rc. O registro está em /tmp/anaconda.log." 0 > /dev/null
+            avisar "$diz_erro" "$(printf "$diz_erro_corpo" "$rc")" 0 > /dev/null
             ;;
     esac
 }
@@ -196,7 +311,8 @@ grafico() {
 case "${1:-}" in
     "") grafico ;;
     --texto) shift; texto "$@" ;;
+    --janela-texto) janela_texto ;;
     --grafico-raiz) grafico_raiz ;;
     --limpar-fonte) limpar_fonte ;;
-    *) echo "uso: koemaos-instalar [--texto]" >&2; exit 2 ;;
+    *) echo "$diz_uso" >&2; exit 2 ;;
 esac

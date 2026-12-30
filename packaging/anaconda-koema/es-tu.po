@@ -334,3 +334,7 @@ msgstr "Origen de la instantánea incorrecto. Usa el formato \"GrupoDeVolumen/No
 
 msgid "Please provide a default LUKS passphrase for all devices you want to encrypt. You will have to type it twice."
 msgstr "Proporciona una contraseña para LUKS predeterminada para todos los dispositivos que quieras cifrar. La tendrás que escribir dos veces."
+
+# Anaconda's own Spanish leaves this one empty
+msgid "Failed to install the live image: rsync could not read some files from the installation media (exit code 23). This is typically caused by corrupted installation media. Please try a different USB drive or optical disc, or re-download and re-flash the ISO image."
+msgstr "No se pudo instalar la imagen: rsync no pudo leer algunos archivos del medio de instalación (código de salida 23). Suele ocurrir cuando el medio de instalación está dañado. Prueba con otra memoria USB u otro disco óptico, o vuelve a descargar y grabar la imagen ISO."

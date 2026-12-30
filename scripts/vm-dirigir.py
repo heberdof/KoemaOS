@@ -5,7 +5,7 @@ One state folder per VM (--dir, or $VM_DIR). Everything the VM needs lives in it
 variables, QMP and serial sockets, serial log, pid. Python standard library only; it can also be
 imported (`vm = VM("/some/folder")`) and its methods are the commands below.
 
-  start [--iso F] [--disk F | --overlay BASE | --new-disk 16G] [--bios] [--net] [--extra F]
+  start [--iso F] [--disk F | --overlay BASE | --new-disk 16G] [--bios] [--net isolated|real] [--extra F]
         [--mem MB] [--size WxH]   boot; with no disk option it makes a new 16G disk
   stop                            power off through the guest, else QMP; only the QEMU it started
   status                          prints the pid, or "not running"
@@ -20,6 +20,8 @@ imported (`vm = VM("/some/folder")`) and its methods are the commands below.
 
 Refuses to start while a VirtualBox VM is open (the two do not share the processor well) and refuses any disk, ISO or extra
 argument that is not a regular file (no block device, nothing under /dev).
+The guest has NO network card unless one is asked for by name: isolated (restricted: nothing beyond the
+guest's own router) or real (reaches the network of this machine and the internet).
 VM_CPUS in the environment (0-15, or 2,3) keeps the guest on those processors; without it, on any.
 ABNT2 typing: letters, digits, space, newline, tab and - = . , / ; : ? work; quotes, backslash, brackets,
 |, ~, ^, ` and accents (dead keys) are NOT supported and raise an error.
@@ -28,6 +30,7 @@ import argparse, base64, hashlib, json, os, random, re, shlex, signal, socket, s
 
 EDK2 = "/usr/share/edk2/x64"
 MAX_COPY = 256 * 1024
+NICS = {None: "none", "isolated": "user,restrict=on,model=virtio-net-pci", "real": "user,model=virtio-net-pci"}
 SHIFTED = dict(zip('~!@#$%^&*()_+{}|:"<>?', "`1234567890-=[]\\;',./"))
 KEYS = {" ": "spc", "\n": "ret", "\t": "tab", "-": "minus", "=": "equal", "[": "bracket_left", "]": "bracket_right",
         "\\": "backslash", ";": "semicolon", "'": "apostrophe", "`": "grave_accent", ",": "comma", ".": "dot", "/": "slash"}
@@ -126,8 +129,11 @@ class VM:
             return None
         return pid if pid_is_ours(pid, self.d) else None
 
-    def start(self, iso=None, disk=None, overlay=None, new_disk=None, bios=False, net=False, extra=None,
+    def start(self, iso=None, disk=None, overlay=None, new_disk=None, bios=False, net=None, extra=None,
               mem=4096, size="1280x800"):
+        if net not in NICS:
+            raise VMError(f"net={net!r}: leave it out for no network card, or give "
+                          "'isolated' (no way out of the guest) or 'real' (reaches this machine's network and the internet)")
         if virtualbox_open():
             raise VMError("a VirtualBox VM is open and the two do not share the processor well: close it yourself, then try again")
         if self.pid():
@@ -157,7 +163,7 @@ class VM:
         cpus = os.environ.get("VM_CPUS")
         cmd = [*(["taskset", "-c", cpus] if cpus else []), "nice", "-n", "10", "qemu-system-x86_64", "-machine", "q35", "-enable-kvm", "-cpu", "host",
                "-smp", "4", "-m", str(mem), "-display", "none", "-device", f"VGA,xres={w},yres={h}",  # virtio-vga does not come back from suspend
-               "-nic", {None: "none", False: "user,restrict=on,model=virtio-net-pci", True: "user,model=virtio-net-pci"}[net],  # None: no card
+               "-nic", NICS[net],
                "-drive", f"if=none,id=d0,format=qcow2,file={mine}", "-device", "virtio-blk-pci,drive=d0,bootindex=1",
                "-device", "qemu-xhci,id=xhci", "-device", "usb-tablet,bus=xhci.0", "-device", "usb-kbd,bus=xhci.0",
                "-chardev", f"socket,id=ser,path={self.ser_path},server=on,wait=off,logfile={self.d}/serial.log", "-serial", "chardev:ser",
@@ -379,7 +385,7 @@ def main(argv=None):
         for a in args: p.add_argument(a, **({"nargs": "+"} if a in ("combos",) else {}))
         for flag, kw in opts.items(): p.add_argument("--" + flag.replace("_", "-"), **kw)
         return p
-    cmd("start", iso={}, disk={}, overlay={}, new_disk={}, extra={}, bios={"action": "store_true"}, net={"action": "store_true"},
+    cmd("start", iso={}, disk={}, overlay={}, new_disk={}, extra={}, bios={"action": "store_true"}, net={"choices": ["isolated", "real"]},
         mem={"type": int, "default": 4096}, size={"default": "1280x800"})
     cmd("stop"); cmd("status")
     cmd("key", "combos")

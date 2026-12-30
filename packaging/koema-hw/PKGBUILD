@@ -1,9 +1,9 @@
 # Maintainer: Koema Project
-# Builds koema-hw from the KoemaDE release v0.6.0 (https://github.com/heberdof/KoemaDE); scripts/atualizar-somas.sh fills
+# Builds koema-hw from the KoemaDE release v0.7.0 (https://github.com/heberdof/KoemaDE); scripts/atualizar-somas.sh fills
 # the checksum once the tag exists; scripts/build-package.sh koema-hw runs it in an Arch container.
 # Its own package: it runs as root at install time and from pacman, with no session and no GTK.
 pkgname=koema-hw
-pkgver=0.6.0
+pkgver=0.7.0
 pkgrel=1
 pkgdesc="KoemaOS hardware tool: finds the machine's devices and the drivers they need"
 arch=(x86_64)
@@ -24,6 +24,9 @@ depends=(
   libgcc
   mkinitcpio
   systemd
+  # makepkg turns each of these into the soname the programs link (libX.so=N-64): pacman then keeps a library
+  # with another soname from replacing it under them. Not held, as its package declares no soname: glibc
+  libgcc_s.so
 )
 # glib2 and libxkbcommon: koema-config asks the linker for them, though nothing of them stays
 makedepends=(cargo gettext git glib2 libxkbcommon)
@@ -40,11 +43,11 @@ source=("koema-$pkgver.tar.gz::https://github.com/heberdof/KoemaDE/archive/refs/
   koema-hw-inicio-ok.path
   koema-hw-inicio-ok.service
   koema-hw.tmpfiles)
-sha256sums=('11d730e93e43313837ca6520ed7187157cb888e5ddd342c95833d71a9af1d903'
+sha256sums=('99d195522b6f89ac22956ea0fe80a1b090be43ca89ada6893a385aa90ad9d586'
             'ba85d479babff4f1478a98cf93125f48b80ed896f5f24686a7699868c184e0b2'
-            '3e9ed48600f205b24163fdacd5e5455e265e64635f3a4be6c27340f388a0c01a'
+            '12320de1798d6a3351b619bcbb77a8e040af9e8dab25d15d4add6d598518739c'
             'c971b571455713e687640703808cd767b06960bb0d1b138a2ca08827af322380'
-            'b4fac5c6d8893e5e18d5d19529346ae85d4fdecfc8341e8bdfb68d5b87b67179'
+            '6950e051bec1e18003d3b9a6ab9d41fc19d247597bfedbcc032fc9f1d636155c'
             '378618a4ea5f7b374002619ad5bde7c38560dc8a42c58ab6e6924dc59f82b19d'
             '59c9ca72d763bc0133ab4635bca8b4c5d5a1651e1db8f36bf3481a8d55938088'
             'c0c3253b6020440d5745016300ccdf9331397ce1cce69776da06481159b218d1'
@@ -92,4 +95,5 @@ package() {
   install -Dm644 target/locale/en/LC_MESSAGES/koema-hw.mo -t "$pkgdir/usr/share/locale/en/LC_MESSAGES"
   install -Dm644 target/locale/es/LC_MESSAGES/koema-hw.mo -t "$pkgdir/usr/share/locale/es/LC_MESSAGES"
   install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  "${KOEMA_REPO:-$startdir/../..}/scripts/conferir-bibliotecas.sh" "$pkgdir" "${depends[@]}"
 }

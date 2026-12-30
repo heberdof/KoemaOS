@@ -1,8 +1,8 @@
 --- a/po/pt_BR.po
 +++ b/po/pt_BR.po
 @@ -588,6 +588,30 @@
- msgid "Only letters without accents, digits and the common symbols: it is typed when the computer starts, before any keyboard is loaded."
- msgstr "Só letras sem acento, números e símbolos comuns: ela é digitada quando o computador liga, antes de qualquer teclado ser carregado."
+ msgid "Only letters without accents, digits and the common symbols: it is typed when the computer starts, on the keyboard shown above."
+ msgstr "Só letras sem acento, números e símbolos comuns: ela é digitada quando o computador liga, com o teclado mostrado acima."
  
 +#: src/koema/koema-recuperacao.jsx
 +msgid "Recovery passphrase"

@@ -202,7 +202,7 @@ class NoMount(unittest.TestCase):
                     mock.patch.object(BTRFSVolumeDevice, "_list_subvolumes", return_value=[]), \
                     mock.patch("blivet.devices.btrfs.flags.auto_dev_updates", True):
                 volume.list_subvolumes()
-            self.assertEqual(fs.mount.call_args.args[3], "subvolid=5,ro")
+            self.assertEqual(fs.mount.call_args.args[3], "subvolid=5,rescue=nologreplay,ro")
             self.assertEqual(fmt.mountopts, "subvolid=5")
 
 

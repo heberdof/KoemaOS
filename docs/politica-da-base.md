@@ -62,6 +62,13 @@ mudanças. Decisão do mantenedor em 2026-12-05.
    `koema-painel` e `koemaos`, depois `scripts/build-repo.sh` (com a chave de verdade, quando
    houver).
 
+   **Quando uma biblioteca do Arch troca de número**, cada pacote nosso que a usa é montado de
+   novo, com outra versão: um arquivo publicado não muda debaixo do mesmo nome. Nos que têm
+   versão própria (`koema-onda`, `koema-revela`, `greetd-koema`, `python-crypt-r` e
+   `python-xkbregistry`), sobe-se o `pkgrel`; nos que tiram a versão do commit, faz-se um
+   commit. Antes de montar, apagar a pasta do pacote em `koema/pacotes/build/`, no cache: o que
+   ficou da montagem anterior ainda usa a biblioteca de antes.
+
    O `build-repo.sh` assina com a subchave de assinatura (a primária fica fora desta máquina) e
    pede a senha dela uma vez, no terminal, dentro do contêiner. Monta numa pasta `repo.novo`,
    confere cada assinatura num Arch limpo que só confia na chave pública que vai no chaveiro, e só

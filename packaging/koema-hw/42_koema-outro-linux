@@ -64,8 +64,11 @@ main() {
         case $seen in *" $uuid "*) continue ;; esac # the own system's btrfs, or one more device of a seen one
         seen="$seen$uuid "
         mnt=$(mktemp -d) || continue
-        if mount -t btrfs -o ro,nodev,nosuid,noexec,subvolid=5 "$dev" "$mnt" 2>/dev/null; then
+        # nologreplay: a plain ro still writes to a btrfs that was not shut down (it replays the log)
+        if mount -t btrfs -o ro,rescue=nologreplay,nodev,nosuid,noexec,subvolid=5 "$dev" "$mnt" 2>/dev/null; then
             entries "$mnt" "$dev" "$uuid" "$known"
+        else
+            echo "42_koema-outro-linux: $dev cannot be read without writing to it: not looked at for the menu" >&2
         fi
         cleanup
     done

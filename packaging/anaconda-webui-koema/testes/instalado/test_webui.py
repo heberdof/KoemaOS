@@ -129,6 +129,17 @@ class Package(unittest.TestCase):
         self.assertIn("/run/anaconda/webui-firefox-reopen", js)
         self.assertRegex(js, r'=>\w+\(\w+\)!==""&&\w+\(\w+\)!==""&&\w+\(\w+\)!==\w+\(\w+\)')
 
+    def test_the_first_load_of_the_page_is_in_the_language_the_installer_starts_in(self):
+        # in English the page never reloads itself, so it stayed in the language of this first load
+        script = open("/usr/libexec/anaconda/webui-desktop").read()
+        self.assertRegex(script, r'(?m)^page_languages "\$FIREFOX_LANG" >> "\$PROFILE/user.js"$')
+        functions = re.findall(r"(?ms)^(?:valid_locale|page_languages)\(\) \{$.*?^\}$", script)
+        run = "locale() { printf '%s\\n' en_US.utf8 pt_BR.utf8 es_MX.utf8; }\n" + "\n".join(functions) + '\npage_languages "$1"'
+        for lang, wanted in (("en_US.UTF-8", "en-US, en, en-US, en"), ("es_MX.UTF-8", "es-MX, es, en-US, en"),
+                             ("pt_BR.UTF-8", "pt-BR, pt, en-US, en"), ("", None), ("C.UTF-8", None), ('x");', None)):
+            out = subprocess.run(["bash", "-c", run, "-", lang], capture_output=True, text=True, check=True).stdout
+            self.assertEqual(out, f'user_pref("intl.accept_languages", "{wanted}");\n' if wanted else "", lang)
+
     def test_the_page_says_koemaos_and_not_fedora_nor_bugzilla(self):
         index = open(PAGE + "/index.html").read()
         self.assertIn("<title translate>Install KoemaOS</title>", index)

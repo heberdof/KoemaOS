@@ -2,7 +2,8 @@
 # Usage: scripts/boot-iso.sh uefi|bios
 # Boots the newest ISO from scripts/build-iso.sh --serial (the normal one has no serial console) in a headless QEMU (no disk, serial console in
 # a log file) until the live environment's root autologin shows on the serial console, then powers
-# the VM off. Exit 0 if the prompt appeared. Uses only ${XDG_CACHE_HOME:-~/.cache}/koema/iso/vm/.
+# the VM off. The VM has no network card. Exit 0 if the prompt appeared. Uses only ${XDG_CACHE_HOME:-~/.cache}/koema/iso/vm/.
+# VM_CPUS in the environment (0-15, or 2,3) keeps the guest on those processors; without it, on any.
 # Needs qemu and the OVMF files on the host (read only); if VirtualBox holds KVM, stop it first.
 set -eu
 
@@ -23,8 +24,8 @@ if [ "$mode" = uefi ]; then
 fi
 
 # shellcheck disable=SC2086
-taskset -c 0-15 nice -n 10 qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 3072 \
-    -display none -no-reboot $fw -cdrom "$iso" -boot d \
+${VM_CPUS:+taskset -c "$VM_CPUS"} nice -n 10 qemu-system-x86_64 -enable-kvm -cpu host -smp 4 -m 3072 \
+    -display none -nic none -no-reboot $fw -cdrom "$iso" -boot d \
     -serial "file:$log" -qmp "unix:$dir/vm/qmp-$mode.sock,server,nowait" &
 qemu=$!
 

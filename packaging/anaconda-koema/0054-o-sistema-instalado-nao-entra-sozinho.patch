@@ -1,0 +1,28 @@
+diff --git a/pyanaconda/modules/payloads/payload/live_os/archiso_cleanup.py b/pyanaconda/modules/payloads/payload/live_os/archiso_cleanup.py
+--- a/pyanaconda/modules/payloads/payload/live_os/archiso_cleanup.py
++++ b/pyanaconda/modules/payloads/payload/live_os/archiso_cleanup.py
+@@ -62,6 +62,14 @@
+     "usr/share/koemaos/pacotes-nvidia",
+ ]
+ 
++# The live session logs its user in by itself, at the start and after each leave: greetd is given a file
++# of the live image. An installed system must never do that; without these, greetd reads koemaos.toml.
++LIVE_ONLY_PATHS += [
++    "etc/systemd/system/greetd.service.d/zz-ao-vivo.conf",
++    "etc/greetd/koemaos-ao-vivo.toml",
++    "usr/local/bin/koemaos-ao-vivo-entrar",
++]
++
+ LIVE_USER = "liveuser"
+ 
+ # the package repository of KoemaOS (the image is given out from the same host)
+@@ -157,7 +165,8 @@
+             log.warning("Could not remove the installer from the installed system: %s", e)
+ 
+     def _remove_autologin_of_greetd(self):
+-        """The Koema image logs the live user in by [initial_session]; the installed system must not."""
++        """The images used to log the live user in by [initial_session] in the package's file. The live
++        image has a file of its own now (LIVE_ONLY_PATHS); this stays, for an installed system must not."""
+         path = join_paths(self._sysroot, "etc/greetd/koemaos.toml")
+         if not os.path.exists(path):
+             return

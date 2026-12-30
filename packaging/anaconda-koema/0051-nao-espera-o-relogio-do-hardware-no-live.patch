@@ -1,8 +1,226 @@
+--- a/pyanaconda/modules/storage/bootloader/bootloader.py
++++ b/pyanaconda/modules/storage/bootloader/bootloader.py
+@@ -443,6 +443,15 @@
+         devices = filter(lambda d: d.format.name == "ntfs", self.storage.devices)
+         return self.storage.bootloader.has_windows(devices)
+ 
++    def detect_linux(self):
++        """Koema: does another Linux of this computer keep the hardware clock in universal time?
++
++        :return: True or False
++        """
++        # here and not at the top: the devicetree package imports this one
++        from pyanaconda.modules.storage.devicetree.root import has_linux_in_utc
++        return has_linux_in_utc(self.storage.devices)
++
+     def collect_requirements(self):
+         """Return installation requirements for this module.
+ 
+--- a/pyanaconda/modules/storage/bootloader/bootloader_interface.py
++++ b/pyanaconda/modules/storage/bootloader/bootloader_interface.py
+@@ -283,6 +283,13 @@
+         """
+         return self.implementation.detect_windows()
+ 
++    def DetectLinux(self) -> Bool:
++        """Koema: does another Linux of this computer keep the hardware clock in universal time?
++
++        :return: True or False
++        """
++        return self.implementation.detect_linux()
++
+     def InstallBootloaderWithTasks(self, payload_type: Str, kernel_versions: List[Str]) \
+             -> List[ObjPath]:
+         """Install the bootloader with a list of tasks.
+--- a/pyanaconda/modules/storage/devicetree/root.py
++++ b/pyanaconda/modules/storage/devicetree/root.py
+@@ -18,6 +18,10 @@
+ import copy
+ import os
+ import shlex
++import stat
++import subprocess
++import tempfile
++import threading
+ 
+ from blivet import util as blivet_util
+ from blivet.errors import StorageError
+@@ -32,7 +36,7 @@
+ 
+ log = get_module_logger(__name__)
+ 
+-__all__ = ["Root", "find_existing_installations", "mount_existing_system"]
++__all__ = ["Root", "find_existing_installations", "has_linux_in_utc", "mount_existing_system"]
+ 
+ 
+ def mount_existing_system(storage, root_device, read_only=None):
+@@ -96,6 +100,137 @@
+     return []
+ 
+ 
++# Koema: how to read a Linux file system without a write to its disk. A plain read-only mount replays the journal of a
++# system that was not shut down, and ext4 also cleans up its deleted files: the loop device refuses every write. Not
++# for btrfs, which would know the same volume by two devices; without the replay it writes nothing.
++_READ_WITHOUT_WRITING = {
++    "ext2": ["ro,loop"],
++    "ext3": ["ro,loop,noload"],
++    "ext4": ["ro,loop,noload"],
++    "xfs": ["ro,loop,norecovery"],
++    "f2fs": ["ro,loop,norecovery"],
++    "btrfs": ["ro,rescue=nologreplay,subvolid=5", "ro,rescue=nologreplay"],  # the top level, then the default subvolume
++}
++LOOK_SECONDS = 30
++
++
++def has_linux_in_utc(devices):
++    """Koema: does another Linux of this computer keep the hardware clock in universal time?
++
++    A Linux file system counts only with a system in it (os-release): an empty or data partition does not. Neither
++    does a system that says it keeps local time (/etc/adjtime), nor one on a USB disk, which may be another computer's.
++    What cannot be read, or does not answer in LOOK_SECONDS, does not count either: the installer goes on.
++
++    :param devices: a list of devices
++    :return: True or False
++    """
++    found = []
++    too_late = threading.Event()
++
++    def look():
++        for device in devices:
++            try:
++                if _can_have_linux(device) and any(_mounted_has_linux_in_utc(device, options, too_late)
++                                                   for options in _READ_WITHOUT_WRITING[device.format.type]):
++                    log.info("%s has a Linux that keeps the hardware clock in universal time", device.name)
++                    found.append(device.name)
++                    return
++            except Exception:  # pylint: disable=broad-except
++                log_exception_info(log.warning, "%s could not be read to look for a Linux", [device.name])
++
++    # a thread and not a time limit on mount: a process that waits for a dead disk cannot be killed
++    thread = threading.Thread(target=look, name="KoemaLookForLinux", daemon=True)
++    thread.start()
++    thread.join(LOOK_SECONDS)
++    if thread.is_alive():
++        # from here the person may be partitioning: nothing more is mounted, and what is mounted is let go
++        too_late.set()
++        log.warning("a disk did not answer in %s s: no other Linux is counted", LOOK_SECONDS)
++    return bool(found)
++
++
++def wait_for_the_look_for_linux():
++    """Koema: let a mount that a slow disk held past LOOK_SECONDS be undone before the partitions are changed."""
++    for thread in threading.enumerate():
++        if thread.name == "KoemaLookForLinux":
++            thread.join(10)
++
++
++def _can_have_linux(device):
++    """Koema: is it a Linux file system of an internal disk, ready to be read?"""
++    return device.format.type in _READ_WITHOUT_WRITING and device.format.exists and device.status \
++        and not device.protected and device.type not in ("btrfs volume", "btrfs subvolume", "btrfs snapshot") \
++        and not any((getattr(disk, "bus", None) or "").lower() == "usb" for disk in device.disks)
++
++
++def _mounted_has_linux_in_utc(device, options, too_late):
++    """Koema: mount the device in a folder of its own and look for the system in it.
++
++    The folder is only ever removed empty (rmdir): with the person's files still in it, it stays.
++    """
++    if too_late.is_set():
++        return False
++
++    top = tempfile.mkdtemp(prefix="koema-linux-")
++    try:
++        # not with blivet's helper: it holds a lock that everything else waits for
++        done = subprocess.run(["mount", "-t", device.format.type, "-o", options + ",nodev,nosuid,noexec",
++                               device.path, top], check=False, capture_output=True, text=True, errors="replace")
++        if done.returncode != 0:
++            log.warning("%s was not mounted to look for a Linux: %s", device.name, done.stderr.strip())
++            return False
++        # the subvolumes of a btrfs are folders of its top level
++        folders = [top] + ([e.path for e in os.scandir(top) if e.is_dir(follow_symlinks=False)]
++                           if device.format.type == "btrfs" else [])
++        return any(not too_late.is_set() and _is_linux_in_utc(folder) for folder in folders)
++    finally:
++        done = os.path.ismount(top) and subprocess.run(["umount", top], check=False, capture_output=True, text=True,
++                                                       errors="replace")
++        if done and done.returncode != 0:
++            log.warning("%s stays mounted, read-only, in %s: %s", device.name, top, done.stderr.strip())
++        else:
++            os.rmdir(top)
++
++
++def _open_inside(top, path):
++    """Koema: open a file or folder of another system; a link on the way is an error, it could lead out of there."""
++    fd = os.open(top, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
++    for name in path.split("/"):
++        try:
++            inner = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd)  # a FIFO is not waited for
++        finally:
++            os.close(fd)
++        fd = inner
++    return fd
++
++
++def _is_linux_in_utc(folder):
++    """Koema: is there a system in this folder, and is the hardware clock in universal time for it?"""
++    for path in ("etc", "usr/lib"):
++        try:
++            fd = _open_inside(folder, path)
++        except OSError:
++            continue
++        try:
++            os.stat("os-release", dir_fd=fd, follow_symlinks=False)
++            break
++        except OSError:
++            continue
++        finally:
++            os.close(fd)
++    else:
++        return False
++
++    try:
++        fd = _open_inside(folder, "etc/adjtime")
++    except FileNotFoundError:
++        return True  # without the file it is universal time (hwclock(8))
++    try:
++        return stat.S_ISREG(os.fstat(fd).st_mode) and b"LOCAL" not in os.read(fd, 4096).split()
++    finally:
++        os.close(fd)
++
++
+ def _find_existing_installations(devicetree):
+     """Find existing GNU/Linux installations on devices from the device tree.
+ 
+--- a/pyanaconda/modules/storage/installation.py
++++ b/pyanaconda/modules/storage/installation.py
+@@ -41,6 +41,7 @@
+ from pyanaconda.modules.common.constants.services import STORAGE
+ from pyanaconda.modules.common.errors.installation import StorageInstallationError
+ from pyanaconda.modules.common.task import Task
++from pyanaconda.modules.storage.devicetree.root import wait_for_the_look_for_linux
+ 
+ log = get_module_logger(__name__)
+ 
+@@ -81,6 +82,8 @@
+             wait_for_entropy=self._wait_for_entropy
+         )
+ 
++        wait_for_the_look_for_linux()
++
+         try:
+             self._turn_on_filesystems(
+                 self._storage,
 --- a/pyanaconda/timezone.py
 +++ b/pyanaconda/timezone.py
-@@ -73,14 +73,11 @@
+@@ -71,16 +71,15 @@
+         # if set in the kickstart, no magic needed here
+         thread_manager.wait(THREAD_STORAGE)
          bootloader_proxy = STORAGE.get_proxy(BOOTLOADER)
-         timezone_proxy.IsUTC = not bootloader_proxy.DetectWindows()
+-        timezone_proxy.IsUTC = not bootloader_proxy.DetectWindows()
++        # Koema: another Linux beside Windows keeps the clock in universal time; in local time the new system would
++        # start with the wrong hour
++        timezone_proxy.IsUTC = not bootloader_proxy.DetectWindows() or bootloader_proxy.DetectLinux()
  
 -    cmd = "hwclock"
 -    args = ["--hctosys"]

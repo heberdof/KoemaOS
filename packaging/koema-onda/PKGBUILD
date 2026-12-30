@@ -3,7 +3,7 @@
 # repository of its own, not KoemaDE's; scripts/build-package.sh koema-onda runs it in an Arch container.
 pkgname=koema-onda
 pkgver=0.2.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Onda, the music and video player of KoemaOS'
 arch=(x86_64)
 url='https://github.com/heberdof/Onda'
@@ -27,6 +27,20 @@ depends=(
   libgcc
   pango
   sqlite
+  # makepkg turns each of these into the soname the programs link (libX.so=N-64): pacman then keeps a library
+  # with another soname from replacing it under them. Not held, as their packages declare no soname: glibc,
+  # gstreamer and gst-plugins-base-libs
+  libasound.so
+  libcairo.so
+  libgcc_s.so
+  libgdk_pixbuf-2.0.so
+  libgio-2.0.so
+  libglib-2.0.so
+  libgobject-2.0.so
+  libgraphene-1.0.so
+  libgtk-4.so
+  libpango-1.0.so
+  libsqlite3.so
 )
 makedepends=(cargo gettext python)
 optdepends=(
@@ -84,4 +98,5 @@ package() {
   install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
   # of the libraries built into it, with where the source of the ones under the MPL is
   RUSTUP_TOOLCHAIN=stable CARGO_NET_OFFLINE=true python3 scripts/licencas.py "$pkgdir/usr/share/licenses/$pkgname/crates"
+  "${KOEMA_REPO:-$startdir/../..}/scripts/conferir-bibliotecas.sh" "$pkgdir" "${depends[@]}"
 }

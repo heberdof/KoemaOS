@@ -117,8 +117,8 @@ diff -ruN a/pyanaconda/ui/lib/storage.py b/pyanaconda/ui/lib/storage.py
 +def passphrase_is_ascii(passphrase):
 +    """Koema: is the disk passphrase made only of printable ASCII? (GPL-3.0-or-later)
 +
-+    It is typed at boot, before anything else is loaded, and ASCII keys give the same character
-+    on any keyboard layout the console may start with.
++    It is typed at boot, on the keyboard of the chosen language. Nobody has seen an accented
++    letter open the disk there, so only ASCII is taken.
 +
 +    :param passphrase: the text typed by the user
 +    """
@@ -148,9 +148,9 @@ diff -ruN a/pyanaconda/ui/tui/spokes/storage.py b/pyanaconda/ui/tui/spokes/stora
 +
 +    def _validate_password(self, password, confirm):
 +        if not passphrase_is_ascii(password):
-+            self._report(_("This passphrase has characters that are not typed the same on every "
-+                           "keyboard (accented letters, ç or other symbols). Use only "
-+                           "letters without accents, digits and the common symbols, and try again."))
++            self._report(_("This passphrase has characters that the passphrase of the disk does "
++                           "not accept (accented letters, ç or other symbols). Use only letters "
++                           "without accents, digits and the common symbols, and try again."))
 +            return None
 +
 +        return super()._validate_password(password, confirm)
@@ -189,12 +189,12 @@ diff -ruN a/pyanaconda/ui/tui/spokes/storage.py b/pyanaconda/ui/tui/spokes/stora
 -            policy_name=PASSWORD_POLICY_LUKS,
 -            process_func=lambda x: x
 -        )
-+        message = _("The passphrase of the disk is typed when the computer starts, before "
-+                    "anything else is loaded, and it is asked at every boot. So that it types the "
-+                    "same on any keyboard, use only letters without accents, digits and the "
-+                    "common symbols (no ç, no accented letters). If you lose "
-+                    "it, the files on the disk are lost: nothing opens the disk without it. "
-+                    "You will have to type it twice.")
++        message = _("The passphrase of the disk is typed when the computer "
++                    "starts, on the keyboard of the chosen language, and it is "
++                    "asked at every boot. Use only letters without accents, "
++                    "digits and the common symbols (no ç, no accented letters). "
++                    "If you lose it, the files on the disk are lost: nothing "
++                    "opens the disk without it. You will have to type it twice.")
  
          passphrase = None
 -        while passphrase is None:

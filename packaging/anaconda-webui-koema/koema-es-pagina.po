@@ -240,8 +240,8 @@ msgid "I wrote down the recovery passphrase"
 msgstr "Anoté la contraseña de recuperación"
 
 #: src/koema/koema-es-pagina
-msgid "Only letters without accents, digits and the common symbols: it is typed when the computer starts, before any keyboard is loaded."
-msgstr "Solo letras sin acentos, números y los símbolos comunes: se escribe cuando el equipo enciende, antes de que se cargue cualquier teclado."
+msgid "Only letters without accents, digits and the common symbols: it is typed when the computer starts, on the keyboard shown above."
+msgstr "Solo letras sin acentos, números y los símbolos comunes: se escribe cuando el equipo enciende, con el teclado que se muestra arriba."
 
 #: src/koema/koema-es-pagina
 msgid "Device tree for $0"

@@ -9,12 +9,22 @@
 # One package for greetd and agreety (Arch splits them), so it replaces both.
 pkgname=greetd-koema
 pkgver=0.10.3
-pkgrel=3
+pkgrel=4
 pkgdesc='Generic greeter daemon (greetd 0.10.3 + the fix for expired passwords), for KoemaOS'
 arch=(x86_64)
 url='https://git.sr.ht/~kennylevinsen/greetd'
 license=(GPL-3.0-only)
-depends=(glibc libgcc systemd pam)
+depends=(
+  glibc
+  libgcc
+  systemd
+  pam
+  # makepkg turns each of these into the soname the programs link (libX.so=N-64): pacman then keeps a library
+  # with another soname from replacing it under them. Not held, as its package declares no soname: glibc
+  libgcc_s.so
+  libpam.so
+  libpam_misc.so
+)
 makedepends=(cargo scdoc)
 provides=("greetd=$pkgver" "greetd-agreety=$pkgver" greetd-greeter)
 conflicts=(greetd greetd-agreety)
@@ -55,4 +65,5 @@ package() {
 	install -Dm0644 ../greetd.pam "$pkgdir/etc/pam.d/greetd"
 	install -Dm0644 ../greetd.sysusers "$pkgdir/usr/lib/sysusers.d/greetd.conf"
 	make -C man DESTDIR="$pkgdir" PREFIX=/usr install
+	"${KOEMA_REPO:-$startdir/../..}/scripts/conferir-bibliotecas.sh" "$pkgdir" "${depends[@]}"
 }

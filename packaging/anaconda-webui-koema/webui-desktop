@@ -107,6 +107,17 @@ valid_locale() {
     locale -a 2>/dev/null | grep -qxF "${1%.UTF-8}.utf8"
 }
 
+# page_languages NAME: the preference that has the page's first load in the language the installer starts in. The
+# page reloads itself in the installer's language, but takes itself for English before that: when the installer is
+# in English too it does not reload, and keeps the language of this first load
+page_languages() {
+    valid_locale "$1" || return 0
+    local tag=${1%.UTF-8}
+    tag=${tag/_/-}
+    printf 'user_pref("intl.accept_languages", "%s, %s, en-US, en");\n' "$tag" "${tag%-*}"
+}
+page_languages "$FIREFOX_LANG" >> "$PROFILE/user.js"
+
 # MOZ_GTK_TITLEBAR_DECORATION=client: the title bar is Firefox's own tab strip, which the profile dresses in the
 # colours of the installer and reduces to the title of the page and the window buttons (the system's bar would
 # read "<title> - Mozilla Firefox" in the colours of the toolkit)

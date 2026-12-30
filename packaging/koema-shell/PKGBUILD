@@ -1,8 +1,8 @@
 # Maintainer: Koema Project
-# Builds koema-shell from the KoemaDE release v0.6.0 (https://github.com/heberdof/KoemaDE); scripts/atualizar-somas.sh fills
+# Builds koema-shell from the KoemaDE release v0.7.0 (https://github.com/heberdof/KoemaDE); scripts/atualizar-somas.sh fills
 # the checksum once the tag exists; scripts/build-package.sh koema-shell runs it in an Arch container.
 pkgname=koema-shell
-pkgver=0.6.0
+pkgver=0.7.0
 pkgrel=1
 pkgdesc='The Koema Shell: the bar, the Ilha, the launcher and the notifications of KoemaOS'
 arch=(x86_64)
@@ -10,9 +10,11 @@ url='https://github.com/heberdof/KoemaOS'
 license=(GPL-3.0-or-later)
 # Runtime libraries as `ldd` shows them for the release binary, plus what the Shell needs at run
 # time: the Inter font the Temas name, `passwd` (shadow) for the password page, polkit for its
-# authentication agent, pipewire for `pw-dump` (which programs use the camera). The Temas and the wallpapers are compiled into the binary and there are
+# authentication agent, pipewire for `pw-dump` (which programs use the camera), coreutils for `nice` and
+# `timeout` (the Loja it asks for the index). The Temas and the wallpapers are compiled into the binary and there are
 # no other data files than the translations (`.mo`, built from po/*.po): nothing else is installed.
 depends=(
+  coreutils
   gcr-4
   gdk-pixbuf2
   glib-networking
@@ -30,6 +32,26 @@ depends=(
   polkit
   shadow
   wayland
+  # makepkg turns each of these into the soname the programs link (libX.so=N-64): pacman then keeps a library
+  # with another soname from replacing it under them. Not held, as their packages declare no soname: glibc and
+  # gtk4-layer-shell
+  libcairo.so
+  libgcc_s.so
+  libgcr-4.so
+  libgdk_pixbuf-2.0.so
+  libgio-2.0.so
+  libglib-2.0.so
+  libgobject-2.0.so
+  libgraphene-1.0.so
+  libgtk-4.so
+  libpango-1.0.so
+  libpolkit-agent-1.so
+  libpolkit-gobject-1.so
+  libpulse-mainloop-glib.so
+  libpulse.so
+  libsoup-3.0.so
+  libwayland-client.so
+  libxkbcommon.so
 )
 makedepends=(cargo gettext git)
 # Rust's release build has no debug info to split out: no koema-shell-debug package.
@@ -41,7 +63,7 @@ optdepends=(
 )
 # The KoemaDE release (a tag of https://github.com/heberdof/KoemaDE).
 source=("koema-$pkgver.tar.gz::https://github.com/heberdof/KoemaDE/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('11d730e93e43313837ca6520ed7187157cb888e5ddd342c95833d71a9af1d903')
+sha256sums=('99d195522b6f89ac22956ea0fe80a1b090be43ca89ada6893a385aa90ad9d586')
 
 prepare() {
   # the release tarball unpacks into KoemaDE-<version>; the steps below work in koema/
@@ -73,4 +95,5 @@ package() {
   install -Dm644 target/locale/en/LC_MESSAGES/koema-shell.mo -t "$pkgdir/usr/share/locale/en/LC_MESSAGES"
   install -Dm644 target/locale/es/LC_MESSAGES/koema-shell.mo -t "$pkgdir/usr/share/locale/es/LC_MESSAGES"
   install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  "${KOEMA_REPO:-$startdir/../..}/scripts/conferir-bibliotecas.sh" "$pkgdir" "${depends[@]}"
 }

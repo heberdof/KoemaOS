@@ -2,7 +2,7 @@ Koema (GPL-3.0-or-later): A second KoemaOS on an EFI partition that already hold
 diff --color -ruN --no-dereference -x '*.orig' -x __pycache__ a/pyanaconda/core/koemaos_efi.py b/pyanaconda/core/koemaos_efi.py
 --- a/pyanaconda/core/koemaos_efi.py	1969-12-31 21:00:00.000000000 -0300
 +++ b/pyanaconda/core/koemaos_efi.py	2026-12-08 21:39:33.600508764 -0300
-@@ -0,0 +1,266 @@
+@@ -0,0 +1,271 @@
 +# Koema: more than one KoemaOS on one EFI partition. (GPL-3.0-or-later)
 +#
 +# grub-install puts GRUB in EFI/<bootloader-id> of the EFI partition and the firmware entry is named
@@ -13,7 +13,7 @@ diff --color -ruN --no-dereference -x '*.orig' -x __pycache__ a/pyanaconda/core/
 +import re
 +import subprocess
 +import tempfile
-+from contextlib import contextmanager
++from contextlib import contextmanager, suppress
 +
 +from pyanaconda.core import util
 +
@@ -237,13 +237,18 @@ diff --color -ruN --no-dereference -x '*.orig' -x __pycache__ a/pyanaconda/core/
 +@contextmanager
 +def mounted(device):
 +    """Mount an EFI partition read-only (nothing is written to it) for a moment: yields the directory."""
-+    with tempfile.TemporaryDirectory() as directory:
++    directory = tempfile.mkdtemp(prefix="koema-efi-")
++    try:
 +        subprocess.run(["mount", "-t", "vfat", "-o", "ro,nodev,noexec,nosuid", device, directory],
 +                       check=True, capture_output=True)
 +        try:
 +            yield directory
 +        finally:
 +            subprocess.run(["umount", directory], check=False, capture_output=True)
++    finally:
++        # only when empty, never a tree: after a failed umount the boot loaders of every system are in it
++        with suppress(OSError):
++            os.rmdir(directory)
 +
 +
 +def grub_script(own_id):

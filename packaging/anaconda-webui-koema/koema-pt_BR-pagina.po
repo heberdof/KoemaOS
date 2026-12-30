@@ -39,3 +39,8 @@ msgstr "As senhas devem corresponder"
 #: src/koema/koema-pt_BR-pagina
 msgid "Disk passphrase"
 msgstr "Senha do disco"
+
+# the name a screen reader says for the table of each disk
+#: src/koema/koema-pt_BR-pagina
+msgid "Device tree for $0"
+msgstr "Árvore de dispositivos de $0"

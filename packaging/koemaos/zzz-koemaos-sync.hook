@@ -1,0 +1,16 @@
+# The last hook of every transaction that ends well (hooks run in name order): what the packages and the hooks
+# before this one wrote is on the disk before the update says it ended. pacman and PackageKit do
+# not ask for it, and a power cut up to 50 s later left the new kernel without its module index.
+# Only the file systems the packages are on: a plain sync would also wait for a slow pen drive.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = *
+
+[Action]
+Description = Writing the changes to the disk...
+When = PostTransaction
+Depends = coreutils
+Exec = /usr/bin/sync -f /boot /etc /opt /usr /var

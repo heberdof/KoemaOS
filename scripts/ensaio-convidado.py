@@ -249,7 +249,7 @@ def camada(ig, como, volta, base, servidor):
             ig.serial_send("systemctl poweroff\n")
             ig.need("the guest powered off", ig.wait_gone(120))
         ig.log(f"{como}: start with the network")
-        liga(ig, vm, net=True, **({} if servidor else {"overlay": base + "/disk.qcow2"}))
+        liga(ig, vm, net="real", **({} if servidor else {"overlay": base + "/disk.qcow2"}))
         raiz(ig, vm)
         ig.need("the network is up by itself", vm.wait_for(cmd="ip -4 -br addr | grep -q 10.0.2.15", timeout=60))
         vm.put(HERE + "/ensaio-no-convidado.sh", "/root/e.sh")
@@ -318,6 +318,7 @@ def camadas(ig, volta, base, ganchos, banco, endereco, publico):
             linhas += [f"{'ok    ' if ok else 'FALHOU'} {nome}" + (f" [{det}]" if det else "") for nome, ok, det in r]
             repo = repositorio(ler(d, "repo.txt"))
             linhas += [f"nota   gancho {h}: o pacote dele não está neste repositório" for h in fora_do_repositorio(ganchos, repo)]
+            linhas += [f"nota   {l}" for l in (ler(d, "ssh.txt") or "").splitlines()]
             nossos = mudam(d)
             provou = provou and not nada
             linhas.append("nota   pacotes nossos que mudaram: " + (", ".join(f"{p} {a} -> {b}" for p, (a, b) in nossos.items()) or "nenhum"))

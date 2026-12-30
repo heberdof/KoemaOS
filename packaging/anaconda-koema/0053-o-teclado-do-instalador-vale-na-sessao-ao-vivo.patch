@@ -1,0 +1,115 @@
+--- /dev/null
++++ b/pyanaconda/modules/localization/live_compositor.py
+@@ -0,0 +1,91 @@
++#
++# Copyright (C) 2026  The KoemaOS authors
++#
++# This program is free software; you can redistribute it and/or modify it under the terms of the
++# GNU General Public License as published by the Free Software Foundation, either version 3 of the
++# License, or (at your option) any later version.
++#
++"""Koema: the keyboard layouts of the live session.
++
++Koema Comp does not listen to localed: it takes the layouts from koema-comp.toml, which it reads again
++whenever the file is saved. Without them there, the passwords typed in the installer are typed on one
++layout and asked for on another by the installed system.
++"""
++import logging
++import os
++import pwd
++import re
++import tomllib
++
++log = logging.getLogger("anaconda.modules.localization.live_compositor")
++
++LIVE_USER = "liveuser"
++MAX_LAYOUTS = 4  # what a keymap holds
++
++
++def with_layouts(text, layouts):
++    """The text of koema-comp.toml with these layouts, and nothing else of it changed.
++
++    :param text: the file as it is
++    :param layouts: list of (layout, variant)
++    :raise ValueError: if the file is not TOML or has the layouts written in a way this does not follow
++    """
++    wanted = [{"layout": layout, "variant": variant} if variant else {"layout": layout}
++              for layout, variant in layouts]
++    line = "layouts = [%s]\n" % ", ".join(
++        "{ %s }" % ", ".join('%s = "%s"' % item for item in entry.items()) for entry in wanted)
++    before = tomllib.loads(text)
++
++    kept, old, section, header = [], "", "", None
++    for each in text.splitlines(keepends=True):
++        if old or (section == "keyboard" and re.match(r"\s*layouts\s*=", each)):
++            # the old layouts, which may take several lines
++            old += each
++            try:
++                tomllib.loads(old)
++                old = ""
++            except tomllib.TOMLDecodeError:
++                pass
++            continue
++        found = re.match(r"\s*\[\s*([^\[\]]+?)\s*\]", each)
++        if found or re.match(r"\s*\[\[", each):
++            section = found.group(1) if found else ""
++        kept.append(each if each.endswith("\n") else each + "\n")
++        if section == "keyboard" and header is None:
++            header = len(kept)
++    if header is None:
++        kept.append("\n[keyboard]\n")
++        header = len(kept)
++    kept.insert(header, line)
++
++    new = "".join(kept)
++    before.setdefault("keyboard", {})["layouts"] = wanted
++    if tomllib.loads(new) != before:
++        raise ValueError("the layouts are not where they are expected")
++    return new
++
++
++def set_live_layouts(specs, path=None):
++    """Give the live session these layouts. What goes wrong is only logged.
++
++    :param specs: list of "layout" or "layout (variant)"
++    :param path: the koema-comp.toml, instead of the live user's
++    """
++    layouts = []
++    for spec in specs:
++        found = re.fullmatch(r"\s*([\w-]+)\s*(?:\(([\w-]*)\))?\s*", spec)
++        if found:
++            layouts.append((found.group(1), found.group(2) or ""))
++    if not layouts:
++        return
++
++    try:
++        path = path or os.path.join(pwd.getpwnam(LIVE_USER).pw_dir, ".config/koema/koema-comp.toml")
++        # written in place: the file stays the live user's
++        with open(path, "r+", encoding="utf-8") as fobj:
++            new = with_layouts(fobj.read(), layouts[:MAX_LAYOUTS])
++            fobj.seek(0)
++            fobj.write(new)
++            fobj.truncate()
++    except (KeyError, OSError, ValueError) as e:
++        log.warning("The live session keeps its keyboard layout: %s", e)
+--- a/pyanaconda/modules/localization/localed.py
++++ b/pyanaconda/modules/localization/localed.py
+@@ -28,6 +28,7 @@
+     parse_layout_variant,
+ )
+ from pyanaconda.modules.common.constants.services import LOCALED
++from pyanaconda.modules.localization.live_compositor import set_live_layouts
+ 
+ log = get_module_logger(__name__)
+ 
+@@ -384,6 +385,10 @@
+         # store configuration from user
+         super().set_layouts(layouts_variants, options, convert)
+ 
++        # Koema: the compositor of the live session does not listen to localed
++        if conf.system.provides_liveuser:
++            set_live_layouts(layouts_variants)
++
+     def select_layout(self, layout_variant):
+         """Select layout from the list of current layouts set.
+ 

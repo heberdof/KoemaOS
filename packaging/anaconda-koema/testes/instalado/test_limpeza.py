@@ -27,6 +27,9 @@ def make_root(root):
     put(root, "usr/share/applications/koemaos-instalar-texto.desktop", "[Desktop Entry]")
     put(root, "usr/share/icons/hicolor/scalable/apps/koemaos-instalar.svg", "<svg/>")
     put(root, "usr/local/bin/koemaos-instalar", "#!/bin/sh")
+    put(root, "etc/systemd/system/greetd.service.d/zz-ao-vivo.conf", "[Service]")
+    put(root, "etc/greetd/koemaos-ao-vivo.toml", "[default_session]")
+    put(root, "usr/local/bin/koemaos-ao-vivo-entrar", "#!/usr/bin/python3")
     put(root, ".buildstamp", "[Main]\nIsFinal=True\n")
     put(root, "usr/bin/foot", "x")
     put(root, "usr/share/koemaos/pacotes-nvidia/nvidia-utils-1-1-x86_64.pkg.tar.zst", "x")
@@ -87,6 +90,18 @@ class CleanLiveRoot(unittest.TestCase):
             self.assertNotIn("liveuser", text)
             self.assertIn("[terminal]", text)
             self.assertIn("[default_session]", text)
+
+    def test_the_installed_system_does_not_log_in_by_itself(self):
+        with tempfile.TemporaryDirectory() as root:
+            make_root(root)
+            self.run_task(root)
+            left = [os.path.join(where, name) for where, _, names in os.walk(root) for name in names if "ao-vivo" in name]
+            self.assertEqual(left, [])
+            for where, _, names in os.walk(root + "/etc/greetd"):
+                for name in names:
+                    with open(os.path.join(where, name)) as f:
+                        self.assertNotIn("liveuser", f.read())
+            self.assertTrue(os.path.exists(root + "/etc/greetd/koemaos.toml"))
 
     def test_greetd_file_is_the_packages_again_byte_by_byte(self):
         package = '# a comment\n[terminal]\nvt = 1\n\n[default_session]\ncommand = "koema-login"\nuser = "greeter"\n'
